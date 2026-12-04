@@ -1,0 +1,45 @@
+# Specifications and architectural decisions
+
+The existing [design reference](design.md) describes the current application.
+The documents below specify the proposed event automation and static agent API.
+They are design artifacts, not claims that those capabilities already exist.
+
+| Artifact | Responsibility |
+| --- | --- |
+| [Product specification](event-automation/product-spec.md) | Outcomes, boundaries, segments, and approved decisions |
+| [Functional specification](event-automation/functional-spec.md) | Numbered observable requirements and acceptance criteria |
+| [Architecture](event-automation/architecture.md) | Separate capabilities, contracts, trust boundaries, and operations |
+| [AI execution assessment](event-automation/ai-execution.md) | Current service availability, policy visibility, limits, and contributor-skill alternative |
+| [Validation](event-automation/validation.md) | Requirement-to-evidence mapping and release gates |
+| [Implementation plan](event-automation/implementation-plan.md) | Ordered work packages, dependencies, and readiness gates |
+| [Review record](event-automation/review.md) | Independent findings, resolutions, and remaining blockers |
+| [Architectural decisions](adr/README.md) | Decision status, alternatives, and consequences |
+
+Workflow: specify, review, approve material decisions, implement a bounded work
+package, verify execution against requirements, then open a PR. Publication
+requires human review and passing checks. Agents must read the relevant
+specifications before changing behavior and amend them when approved behavior
+changes. A test report distinguishes passed, failed, blocked, and not executed;
+documentation alone is not executable coverage.
+
+## Execution contract
+
+Start here, then read the product and functional specifications, architecture,
+applicable ADRs, validation matrix, and the current implementation work package.
+Use stable requirement IDs in implementation changes and their evidence.
+Do not treat proposed ADRs or unresolved rollout prerequisites as approved.
+If implementation reveals a material design gap, amend the specification and
+decision record before proceeding with the affected behavior.
+
+Keep these documents versioned in the same repository and feature/PR workflow
+as the implementation. Update work-package status and actual execution evidence
+as work completes; never mark planned behavior or blocked checks as implemented.
+The session workspace is not a substitute for repository design artifacts.
+
+## Interface specifications
+
+P1 defines versioned, machine-readable JSON contracts for candidates, catalogs,
+guides, provenance, and static API resources, alongside their Markdown semantics.
+JSON Schema is the intended contract format; those schemas are not implemented
+yet. TypeSpec is not needed for the current static file interface. Reconsider
+it through an ADR if a generated service API becomes part of the architecture.

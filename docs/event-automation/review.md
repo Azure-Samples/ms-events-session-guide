@@ -1,0 +1,74 @@
+# Specification and plan review
+
+Status: revision 3 APPROVED for gated implementation, not live release.
+
+Scope: product/functional specifications, architecture, ADRs, validation strategy,
+and implementation plan. This record tracks document quality, not implementation
+test execution. No new application capability has been implemented.
+
+The initial draft records the maintainer's explicit decisions: separate discovery
+and generation, human approval before publication, AI-selected high-quality
+guides, and both startup/digital-native segments. Provider, source feasibility,
+repository permissions, schedule approval, and calendar-client evidence remain
+explicit readiness gates.
+
+## Round 1
+
+Independent rubber-duck reviewer: APPROVE, no blocking defects; three
+nonblocking gaps fixed before implementation:
+
+| Finding | Resolution |
+| --- | --- |
+| Candidate acceptance/write path was underspecified | Architecture now explicitly separates candidate-review PRs, publication PRs, and operational checkpoints; both review paths require real checks and human approval |
+| Outcome-level decision table omitted client-import authorization | Product specification now includes CAL-004 client authorization gate |
+| Discovery precision lacked an evidence owner/formula | P2 validation now reports labeled-set precision, raw counts, and unevaluable cases |
+
+Author source verification also found current GitHub token-trigger guidance
+differs from historical behavior. Updated architecture and plan: scoped
+GITHUB_TOKEN PRs may require maintainer approval for native CI; verify actual
+repository behavior, with an App token optional, not an assumed prerequisite.
+ADRs 0003/0004 remain proposed until maintainer decisions, not automatically
+accepted because an independent reviewer finds the plan sound.
+
+## Round 2
+
+A different independent reviewer: REVISE, one material finding.
+Prior guide approval/evaluation was versioned but not explicitly bound to the
+catalog promoted after refresh. Fixed GUIDE-003/007 and PUB-001/002, architecture,
+P4/P5/P7, and validation: exact content/evidence/version bindings; narrow
+time/room-only carry-forward with deterministic revalidation; cancellation,
+missing-session, guide/config/evidence changes invalidate approval; no opt-in or
+provider outage cannot authorize stale publication; final-head checks and
+stale-review dismissal required.
+
+## Round 3: convergence
+
+Independent convergence reviewer: APPROVE, no material findings.
+Confirmed requirement/evidence/work-package coverage, consistent approval
+invalidation and final-head rules, capability separation, calendar requirements,
+and explicit live-rollout gates. The three-round stopping rule is satisfied.
+No application implementation tests or live-rollout proofs are claimed.
+
+Next: resolve the scoped configuration decisions and execute P0/P1 onward,
+collecting per-package evidence. Schedule enablement, AI provider calls, remote
+proposal writing, deployment, and actual calendar imports remain gated.
+
+## AI execution feasibility addendum
+
+After provider input, verified official documentation says GitHub Models retired
+July 30, 2026. A read of Azure-Samples Copilot model policy returned 403; no policy
+availability claim is made. Added ai-execution.md and proposed ADR 0005:
+contributor-run skill or approved API as interchangeable execution adapters.
+Updated P4 and validation while preserving capability/approval boundaries.
+Author reviewed the addendum against GUIDE-001..007 and PUB-001..004:
+quality criteria, exact input bindings, approval and permission gates are
+unchanged. The fallback changes execution location, not the generation contract.
+ADR 0005 and actual client/model/scheduler qualification still need maintainer
+approval and execution evidence; no new independent-review verdict is claimed.
+
+Maintainer then clarified Copilot is intended. Official Actions billing/setup
+documentation confirms supported GITHUB_TOKEN organization-billed Copilot,
+copilot-requests: write, an owner-enabled organization policy, and no
+individual-budget protection for that path. Assessment/ADR now distinguish
+signed-in/PAT owner consumption from organization-billed scheduled runs; no
+inference call or policy change was used to probe access.
