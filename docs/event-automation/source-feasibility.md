@@ -3,6 +3,9 @@
 Date: 2026-12-04. Read-only research; no production adapter/source registry entry
 approved, no event bundle generated. This assessment is not permission to ingest
 or republish source content.
+The later generic JSON-LD discovery and normalized-page ingestion implementations
+do not establish support for these specific Microsoft sites. The live registry
+remains empty; fixture success is not source qualification.
 
 ## Verified observations
 

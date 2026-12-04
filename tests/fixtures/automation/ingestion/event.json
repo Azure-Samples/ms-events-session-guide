@@ -1,0 +1,11 @@
+{
+  "id": "builders-2027",
+  "name": "Synthetic builders event",
+  "summary": "Normalized-v1 test interchange, not a qualified live source.",
+  "startDate": "2027-03-14",
+  "endDate": "2027-03-15",
+  "timeZone": "America/Los_Angeles",
+  "officialUrl": "https://example.microsoft.com/builders",
+  "catalogUrl": "https://example.microsoft.com/builders/sessions",
+  "registrationUrl": null
+}

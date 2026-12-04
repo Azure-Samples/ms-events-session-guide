@@ -67,3 +67,82 @@ a viable structured primitive, but observed edition/configuration conflicts,
 incomplete sitemap count verification and unverified reuse terms prevent source
 qualification. Findings and remaining work are in source-feasibility.md.
 No discovery adapter, source approval or live event publication resulted.
+
+## P2/P3: executable offline foundations
+
+Implemented separate discovery/ingestion libraries and CLIs with bounded input
+IO and shared public HTTP transport. Live review must be approved; DNS is checked
+and pinned, private/reserved destinations and unapproved redirects are rejected,
+robots and rate/size/time/request limits enforced. No default live registry entry.
+Added pinned development libraries ipaddr.js 2.5.0, parse5 8.1.1 and robots-parser
+3.1.2 through the existing feed; no new runner.
+
+Discovery parses supported JSON-LD, preserves unknown metadata and human review
+state, detects identity/edition conflicts, and reports partial failures without
+deleting candidates. Ingestion implements strict normalized-v1 paging with
+explicit totals, SHA-256 page checks, reconciliation, old-identity preservation,
+and blocked missing/invalid/truncated updates. Both have explicit offline modes.
+These are not yet qualified adapters for Microsoft's general directory or
+Build/Ignite source formats.
+
+Independent P2/P3 review found three bugs. Added regressions and corrected:
+malformed previous-state envelopes cannot default to empty; timestamp dates use
+the declared event zone; conflicting source statuses fail atomically instead of
+last-source-wins. Additional guards cover immutable source policy, missing
+redirect locations and offline errors never falling back to live access.
+
+Focused P1/P2/P3 run: 107 passed, zero failed/skipped. Includes fixed-clock CLI
+reruns and an independently labeled discovery fixture, full/partial paging,
+denials, redirects, DNS, timeout, malformed state, source outages and cancellation.
+Offline ingestion CLI reconciled two pages/two synthetic occurrences with no
+rejects/duplicates. See capabilities.md for exact interfaces.
+
+## P4: contributor workflow and offline evaluation
+
+Added repository generate-event-guides skill, lossless bounded full-pool task
+preparation, exact proposal/evaluation/config hashes, both segment coverage
+ledgers, score/critique/revision checks, evidence URL membership and attendance/
+cancellation guards. Deterministic tooling never performs inference or approves
+publication. The host must enforce no-tools reasoning and retain authorization
+bindings outside model-controlled artifacts.
+
+Nineteen generation cases plus seventeen P1 compatibility cases passed (36 total).
+Independent review found no material P4 issues. CLI preparation and evaluation
+were exercised using manually authored synthetic artifacts; the fixture's
+readyForHumanReview outcome is not actual AI quality qualification.
+Approved real model, usage budgets and the repeated-generation benchmark remain
+unexecuted live gates.
+
+## P6: legacy static API and real HTTP traversal
+
+Hugo now generates agents.md, the event index, bounded 100-session index pages,
+session details and curated guides from the same existing normalized UI data.
+No raw source resource is published. Prefix deployment, arbitrary Unicode/path
+characters in IDs, exact counts, pagination and unknown legacy evidence are
+covered using actual ephemeral-port HTTP fetches without application JavaScript.
+Each compact index is capped at 1 MiB UTF-8 bytes and oversized builds fail.
+
+Independent review found case-insensitive Hugo map merging could collapse valid
+case-distinct session codes. Reproduced the failing guide traversal first, then
+replaced that lookup with case-sensitive scratch storage; the regression remains.
+Updated the old raw-resource guard with exact API path exceptions and negative
+leak tests, not a broad JSON/Markdown exemption.
+
+API + existing event/build regressions: 52 passed, zero failed/skipped.
+Coverage includes all 1,343 production sessions / 1,500 occurrences, root/prefix
+fixtures, Unicode byte-size rejection and case-sensitive guide references.
+Verified attendance/status/direct session URL remain unknown for legacy data;
+P5 enriched-catalog propagation and generated-bundle parity remain pending.
+
+## Combined regression checkpoint
+
+After review fixes, npm run test:pr passed 290 Node/Hugo cases and all 13
+Chromium critical journeys, with zero failures/skips. Existing personal
+agenda/share/calendar/download/registration behavior remains covered by the same
+smoke suite. No user UI edits were reverted or included as unrelated changes.
+
+Still not claimed: qualified live discovery/ingestion, actual AI generation or
+benchmarking, P5 preparation/publication/UI enrichment, scheduled orchestration,
+bot PR approval/check rollout, full five-project release matrix, deployment, or
+authorized Outlook/second-client imports. No paid calls, settings changes, pushes
+or schedules were triggered.

@@ -38,6 +38,8 @@ for (const kind of kinds) {
 }
 const validators = new Map(kinds.filter((kind) => kind !== "common")
   .map((kind) => [kind, ajv.getSchema(`urn:ms-events:automation:v1:${kind}`)]));
+validators.set("provenance", ajv.getSchema("urn:ms-events:automation:v1:common#/$defs/provenance"));
+validators.set("timestamp", ajv.getSchema("urn:ms-events:automation:v1:common#/$defs/timestamp"));
 
 function requireCondition(condition, message) {
   if (!condition) throw new Error(message);
@@ -137,6 +139,12 @@ function canonical(value) {
   return JSON.stringify(value);
 }
 
+export function artifactHash(value) {
+  const serialized = canonical(value);
+  requireCondition(typeof serialized === "string", "Cannot hash an undefined artifact.");
+  return createHash("sha256").update(serialized).digest("hex");
+}
+
 function semanticInstance(instance, recommendationOnly = false) {
   const result = structuredClone(instance);
   for (const name of ["start", "end"]) {
@@ -162,7 +170,7 @@ function hashCatalog(snapshot, recommendationOnly) {
     instances: snapshot.instances.map((item) => semanticInstance(item, recommendationOnly))
       .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   };
-  return createHash("sha256").update(canonical(content)).digest("hex");
+  return artifactHash(content);
 }
 
 export const catalogContentHash = (snapshot) => hashCatalog(snapshot, false);

@@ -12,6 +12,7 @@
     "endDate": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableDate" },
     "timeZone": { "anyOf": [{ "$ref": "urn:ms-events:automation:v1:common#/$defs/timeZone" }, { "type": "null" }] },
     "state": { "enum": ["discovered", "needs-review", "accepted", "rejected", "awaiting-catalog"] },
+    "sourceStatus": { "enum": ["scheduled", "canceled", "postponed", "rescheduled", "unknown"] },
     "decisionReason": { "type": "string", "maxLength": 2000 },
     "provenance": { "$ref": "urn:ms-events:automation:v1:common#/$defs/provenance" },
     "relevance": {

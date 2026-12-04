@@ -2,7 +2,8 @@
 
 Assessment date: 2026-12-04. This is a feasibility record, not model approval.
 No inference requests, paid usage, policy changes, or permission escalation were
-performed. No contributor-run skill or scheduler has been implemented/enabled.
+performed. A contributor-run skill and offline preparation/evaluation have since
+been implemented on this branch; no scheduler or paid inference is enabled.
 The maintainer clarified the intended service is GitHub Copilot, not the retired
 GitHub Models product. Exact OpenAI/Anthropic model selection remains deferred.
 
@@ -124,10 +125,10 @@ over a long-lived contributor PAT, after owner policy/budget approval. Qualify
 GitHub Agentic Workflows guardrails before choosing direct CLI invocation.
 Actions compute/storage accounting remains separate from Copilot AI consumption.
 
-## Proposed fallback: contributor-run guide-generation skill
+## Contributor-run guide-generation skill
 
-Package the generation procedure as a repository skill, provisionally
-.github/skills/generate-event-guides/SKILL.md. It is an alternative execution
+The repository skill is .github/skills/generate-event-guides/SKILL.md, with
+offline preparation/evaluation commands documented in capabilities.md. It is an alternative execution
 adapter for the existing Generate segment guides capability, not a new
 discovery/crawler/publication module.
 

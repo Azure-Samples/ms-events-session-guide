@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "eventId": "builders-2027",
+  "catalogHash": "9954324e380aee44bd5638d1b78e1e74d0feb413200b92f66eae18e5570ba6d4",
+  "evidenceHash": "860c71ac1973a8c1feb8a1b9dbff172da2f7a42d9088c76026ddf8056d088f28",
+  "rubricVersion": "1.0.0",
+  "promptVersion": "1.0.0",
+  "model": {
+    "provider": "github-copilot",
+    "id": "synthetic-manually-authored-not-qualified",
+    "configHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "coveredSessionIds": ["session-1"],
+  "guides": [
+    {
+      "id": "startup-learning",
+      "segment": "startup",
+      "name": "Manual synthetic startup example, not qualified output",
+      "fit": "Small teams deciding an initial reliability investment.",
+      "outcome": "Identify a failure scenario worth reviewing.",
+      "steps": [
+        {
+          "sessionId": "session-1",
+          "stage": "Reason about failure",
+          "why": "The abstract explicitly describes failure scenarios for product architecture.",
+          "takeaway": "Draft one architecture failure scenario to discuss with the team."
+        }
+      ]
+    },
+    {
+      "id": "digital-native-learning",
+      "segment": "digital-native",
+      "name": "Manual synthetic digital-native example, not qualified output",
+      "fit": "Platform teams reviewing architecture failure modes.",
+      "outcome": "Identify a failure scenario worth reviewing.",
+      "steps": [
+        {
+          "sessionId": "session-1",
+          "stage": "Reason about failure",
+          "why": "The abstract explicitly describes failure scenarios for product architecture.",
+          "takeaway": "Draft one architecture failure scenario to discuss with the team."
+        }
+      ]
+    }
+  ]
+}

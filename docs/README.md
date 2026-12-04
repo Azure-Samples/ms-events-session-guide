@@ -15,6 +15,7 @@ They are design artifacts, not claims that those capabilities already exist.
 | [Validation](event-automation/validation.md) | Requirement-to-evidence mapping and release gates |
 | [Implementation plan](event-automation/implementation-plan.md) | Ordered work packages, dependencies, and readiness gates |
 | [Execution record](event-automation/execution.md) | Delivered work packages, observed outcomes, and explicitly unexecuted rollout checks |
+| [Capability commands and preview](event-automation/capabilities.md) | Offline discovery/ingestion, contributor guide-generation gates, static HTTP preview, and current limits |
 | [Review record](event-automation/review.md) | Independent findings, resolutions, and remaining blockers |
 | [Architectural decisions](adr/README.md) | Decision status, alternatives, and consequences |
 

@@ -1,6 +1,7 @@
 # Implementation plan
 
-Status: execution started; P0/P1 delivered. Later work packages remain pending.
+Status: P0/P1 delivered; P2/P3 offline foundations, P4 contributor tooling and P6
+legacy API implemented on branch. P5 enriched publication and P7/P8 remain pending.
 Branch: feat/automated-event-discovery.
 See [review](review.md) for plan iterations and [validation](validation.md) for
 the stopping rule and execution gates.
@@ -14,10 +15,14 @@ Targeted contract/catalog/state regressions pass 53 tests, including 17 new
 contract cases. Independent implementation review found no significant issues;
 the existing PR gate passed 177 code/Hugo and 13 Chromium smoke cases.
 See [execution](execution.md) for precise scope and unexecuted checks.
-P2-P8 runtime capabilities remain unimplemented. The first bounded P2 spike found
-a promising official Build sitemap plus conflicting edition metadata; source
-qualification is incomplete. See [source feasibility](source-feasibility.md).
-No source/model/schedule activation.
+Subsequent P2/P3 implementations run against fixtures with a shared safe-fetch
+boundary; P4 has offline preparation/evaluation and a contributor skill, not
+automatic paid inference; P6 serves the existing public catalog as static data.
+The broad PR gate now passes 290 code/Hugo cases and 13 smoke journeys.
+Qualified Microsoft sources, real model benchmarks and P5 enriched UI/API parity
+are still incomplete. See [capabilities](capabilities.md) for executable commands
+and [source feasibility](source-feasibility.md) for source limitations.
+No live source/model/schedule activation.
 
 | Package | Deliverable and requirements | Dependencies and exit evidence |
 | --- | --- | --- |

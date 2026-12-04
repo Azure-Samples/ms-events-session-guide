@@ -72,3 +72,19 @@ copilot-requests: write, an owner-enabled organization policy, and no
 individual-budget protection for that path. Assessment/ADR now distinguish
 signed-in/PAT owner consumption from organization-billed scheduled runs; no
 inference call or policy change was used to probe access.
+
+## Implementation reviews: P2/P3/P4/P6
+
+P2/P3 review: three material defects, each fixed with regression coverage:
+invalid saved-state envelopes resetting decisions; timestamp/local-day mismatch;
+cross-source cancellation conflicts overwriting facts. Focused 107-case suite
+passed after fixes.
+
+P4/P6 review: no material P4 findings; one P6 defect where Hugo's case-insensitive
+merge collapsed case-distinct session codes. Reproduced the failure before
+switching to case-sensitive storage. API/event 52-case suite passed afterward,
+including complete production HTTP traversal and negative raw-resource checks.
+
+The combined existing PR gate passed 290 code/Hugo and 13 smoke cases. These
+results validate the implemented offline/legacy scopes, not unimplemented P5/P7/
+P8 behavior or unexecuted live model/source qualification.

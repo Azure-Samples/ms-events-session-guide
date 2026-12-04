@@ -1,6 +1,7 @@
 {{- $manifest := partialCached "events/manifest.html" "manifest" "manifest" -}}
 {{- $telemetry := partial "telemetry-state.html" . -}}
 {{- $published := partialCached "events/published.html" "published" -}}
+{{- $agentAPI := partial "events/agent-api.html" . -}}
 <!doctype html>
 <html lang="en">
 <head>

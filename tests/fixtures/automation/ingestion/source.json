@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "reviewed-synthetic-feed",
+  "version": "1.2.3",
+  "capability": "catalog",
+  "entryUrl": "https://example.microsoft.com/builders/sessions?page=1",
+  "allowedHosts": ["example.microsoft.com"],
+  "limits": {
+    "maxRequests": 3,
+    "maxPages": 3,
+    "maxResponseBytes": 100000,
+    "timeoutMs": 1000
+  },
+  "accessReview": { "status": "pending", "reviewedAt": null }
+}

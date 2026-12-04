@@ -2,6 +2,8 @@
 
 Implemented in P1. These are internal offline interchange contracts, not
 published API routes or completed discovery/generation capabilities.
+Subsequent executable capability interfaces and limits are in
+[capabilities](capabilities.md); P1 validation alone is never a publishing gate.
 JSON Schema draft 2020-12 files live in schemas/automation/v1/; their URN IDs are
 registered locally, never resolved over the network. The pinned development
 libraries Ajv and ajv-formats enforce those schemas for both CLI and tests.
@@ -34,6 +36,9 @@ side effects. The declared file limits are not a complete hostile-runtime sandbo
 Candidate/source/catalog/guides envelopes require schemaVersion=1. Embedded and
 standalone event metadata use the event schema's v1 URN; they have no independent
 version flag. Unknown extra fields are rejected, not silently discarded.
+P2 adds optional candidate sourceStatus to distinguish source scheduling facts
+from human state. Provenance/timestamp definitions are also individually
+available to internal validators without constructing placeholder catalog rows.
 
 All occurrences retain the existing id, sessionId, code, descriptive fields and
 delivery/viewing labels. New fields are officialUrl (nullable), status, and
