@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ms-events:automation:v1:catalog",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "event", "provenance", "instances"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "event": { "$ref": "urn:ms-events:automation:v1:event" },
+    "provenance": { "$ref": "urn:ms-events:automation:v1:common#/$defs/provenance" },
+    "instances": { "type": "array", "minItems": 1, "maxItems": 20000, "items": { "$ref": "#/$defs/instance" } }
+  },
+  "$defs": {
+    "instance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "sessionId", "code", "title", "description", "speakers", "type", "level", "topics", "delivery", "audiences", "viewing", "start", "end", "duration", "location", "officialUrl", "status", "attendance"],
+      "properties": {
+        "id": { "$ref": "urn:ms-events:automation:v1:common#/$defs/id" },
+        "sessionId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/id" },
+        "code": { "$ref": "urn:ms-events:automation:v1:common#/$defs/id" },
+        "title": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+        "description": { "type": "string", "maxLength": 20000 },
+        "speakers": { "type": "string", "maxLength": 2000 },
+        "type": { "type": "string", "maxLength": 200 },
+        "level": { "type": "string", "maxLength": 200 },
+        "topics": { "$ref": "urn:ms-events:automation:v1:common#/$defs/labels" },
+        "delivery": { "$ref": "urn:ms-events:automation:v1:common#/$defs/labels" },
+        "audiences": { "$ref": "urn:ms-events:automation:v1:common#/$defs/labels" },
+        "viewing": { "$ref": "urn:ms-events:automation:v1:common#/$defs/labels" },
+        "start": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableTimestamp" },
+        "end": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableTimestamp" },
+        "duration": { "type": "integer", "minimum": 0, "maximum": 1440 },
+        "location": { "type": "string", "maxLength": 1000 },
+        "officialUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableUrl" },
+        "status": { "enum": ["scheduled", "unscheduled", "canceled", "unknown"] },
+        "attendance": { "$ref": "urn:ms-events:automation:v1:common#/$defs/attendance" }
+      }
+    }
+  }
+}

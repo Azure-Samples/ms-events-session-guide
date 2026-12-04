@@ -1,10 +1,23 @@
 # Implementation plan
 
-Status: proposed; implementation not started. Branch: feat/automated-event-discovery.
+Status: execution started; P0/P1 delivered. Later work packages remain pending.
+Branch: feat/automated-event-discovery.
 See [review](review.md) for plan iterations and [validation](validation.md) for
 the stopping rule and execution gates.
 
 ## Work packages
+
+Execution record, 2026-12-04: existing Node/Hugo baseline passed 160 tests before
+implementation, including the unrelated dirty UI work. P1 adds internal JSON
+Schema contracts and offline validators only; see [contracts](contracts.md).
+Targeted contract/catalog/state regressions pass 53 tests, including 17 new
+contract cases. Independent implementation review found no significant issues;
+the existing PR gate passed 177 code/Hugo and 13 Chromium smoke cases.
+See [execution](execution.md) for precise scope and unexecuted checks.
+P2-P8 runtime capabilities remain unimplemented. The first bounded P2 spike found
+a promising official Build sitemap plus conflicting edition metadata; source
+qualification is incomplete. See [source feasibility](source-feasibility.md).
+No source/model/schedule activation.
 
 | Package | Deliverable and requirements | Dependencies and exit evidence |
 | --- | --- | --- |

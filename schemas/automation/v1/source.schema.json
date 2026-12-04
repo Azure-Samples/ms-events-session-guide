@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ms-events:automation:v1:source",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "id", "version", "capability", "entryUrl", "allowedHosts", "limits", "accessReview"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+    "version": { "$ref": "urn:ms-events:automation:v1:common#/$defs/version" },
+    "capability": { "enum": ["discovery", "catalog"] },
+    "entryUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/url" },
+    "allowedHosts": { "type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": { "type": "string", "maxLength": 253, "format": "source-host" } },
+    "limits": {
+      "type": "object", "additionalProperties": false,
+      "required": ["maxRequests", "maxPages", "maxResponseBytes", "timeoutMs"],
+      "properties": {
+        "maxRequests": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "maxPages": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "maxResponseBytes": { "type": "integer", "minimum": 1, "maximum": 20000000 },
+        "timeoutMs": { "type": "integer", "minimum": 1, "maximum": 120000 }
+      }
+    },
+    "accessReview": {
+      "type": "object", "additionalProperties": false, "required": ["status", "reviewedAt"],
+      "properties": {
+        "status": { "enum": ["pending", "approved", "blocked"] },
+        "reviewedAt": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableTimestamp" }
+      }
+    }
+  }
+}

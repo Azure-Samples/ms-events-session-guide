@@ -9,9 +9,12 @@ They are design artifacts, not claims that those capabilities already exist.
 | [Product specification](event-automation/product-spec.md) | Outcomes, boundaries, segments, and approved decisions |
 | [Functional specification](event-automation/functional-spec.md) | Numbered observable requirements and acceptance criteria |
 | [Architecture](event-automation/architecture.md) | Separate capabilities, contracts, trust boundaries, and operations |
+| [Data contracts](event-automation/contracts.md) | Implemented P1 JSON Schemas, offline validation CLI, identity/hash semantics and compatibility boundaries |
+| [Source feasibility](event-automation/source-feasibility.md) | Bounded P2 discovery-source evidence and remaining qualification gaps |
 | [AI execution assessment](event-automation/ai-execution.md) | Current service availability, policy visibility, limits, and contributor-skill alternative |
 | [Validation](event-automation/validation.md) | Requirement-to-evidence mapping and release gates |
 | [Implementation plan](event-automation/implementation-plan.md) | Ordered work packages, dependencies, and readiness gates |
+| [Execution record](event-automation/execution.md) | Delivered work packages, observed outcomes, and explicitly unexecuted rollout checks |
 | [Review record](event-automation/review.md) | Independent findings, resolutions, and remaining blockers |
 | [Architectural decisions](adr/README.md) | Decision status, alternatives, and consequences |
 
@@ -40,6 +43,6 @@ The session workspace is not a substitute for repository design artifacts.
 
 P1 defines versioned, machine-readable JSON contracts for candidates, catalogs,
 guides, provenance, and static API resources, alongside their Markdown semantics.
-JSON Schema is the intended contract format; those schemas are not implemented
-yet. TypeSpec is not needed for the current static file interface. Reconsider
+P1 implements the initial internal JSON Schemas and validators; static API
+resource shapes remain P6 work. TypeSpec is not needed for the static interface. Reconsider
 it through an ADR if a generated service API becomes part of the architecture.

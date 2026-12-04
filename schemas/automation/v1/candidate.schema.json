@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ms-events:automation:v1:candidate",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "officialUrl", "startDate", "endDate", "timeZone", "state", "decisionReason", "provenance", "relevance"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+    "name": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+    "officialUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/url" },
+    "startDate": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableDate" },
+    "endDate": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableDate" },
+    "timeZone": { "anyOf": [{ "$ref": "urn:ms-events:automation:v1:common#/$defs/timeZone" }, { "type": "null" }] },
+    "state": { "enum": ["discovered", "needs-review", "accepted", "rejected", "awaiting-catalog"] },
+    "decisionReason": { "type": "string", "maxLength": 2000 },
+    "provenance": { "$ref": "urn:ms-events:automation:v1:common#/$defs/provenance" },
+    "relevance": {
+      "type": "object", "additionalProperties": false, "required": ["startup", "digital-native"],
+      "properties": {
+        "startup": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+        "digital-native": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" }
+      }
+    }
+  }
+}

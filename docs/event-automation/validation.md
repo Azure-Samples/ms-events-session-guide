@@ -1,6 +1,7 @@
 # Validation and execution evidence
 
-Status: planned coverage, not executed implementation tests.
+Status: target coverage; observed P0/P1 results are in [execution](execution.md).
+Rows below describe the full initiative, not completed coverage.
 Use the existing Node test runner, Hugo build fixtures, Playwright tiers, and
 ical.js. Add tests alongside the responsible implementation, not a second runner.
 
