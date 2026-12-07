@@ -146,3 +146,72 @@ benchmarking, P5 preparation/publication/UI enrichment, scheduled orchestration,
 bot PR approval/check rollout, full five-project release matrix, deployment, or
 authorized Outlook/second-client imports. No paid calls, settings changes, pushes
 or schedules were triggered.
+
+## P5: reviewed preparation, enriched experience and calendar, 2026-12-07
+
+Implemented local PUB-001 preparation: exact catalog/evidence/proposal/evaluation/
+trusted-task bindings and local human-attestation schema; two segment guides;
+every row checked against browser/share limits; exactly three virtual bundle
+files and their hashes. No file writing, authenticated approval, PR or deployment.
+Time/room-only carry-forward remains deliberately unsupported: stale full-task
+bindings require renewed review rather than silently accepting updated inputs.
+
+Explicit automation-v1 Hugo projection carries source/evidence, official links,
+status and attendance through UI models, immutable shared snapshots and P6 API.
+Legacy shapes and unknown facts remain unchanged. Actual root/prefix generated
+bundles cover model/share/calendar/API parity and raw-resource leak rejection.
+UX-001..003 and CAL-001..003 add safe source facts, event/local times,
+noncanceled preferred repeats, canceled/unscheduled export exclusions, direct or
+labeled fallback URLs and 15-minute DISPLAY alarms. Existing agenda, custom
+guide, conflict, registration and legacy navigation journeys remain protected.
+
+The synthetic preview command builds isolated test content and prints a serve
+command on port 1315; it does not start a server or touch the existing preview.
+The new manual read-only Actions workflow retains static preview artifacts, with
+no source access/inference/publication. No remote dispatch has been executed.
+
+Review and regression evidence:
+
+- Earlier P5 review found a missing preferredInstance test-harness dependency,
+  numeric adapter IDs accepted by Hugo, and inconsistent fallback-URL validation.
+  Corrected all three and retained negative regressions.
+- Recovery exposed a misplaced URL validator in the metadata date loop and an
+  incorrect Hugo checksum asset URL. Fixed both. The previous full browser run's
+  two enriched mobile-WebKit failures were caused by that date-loop regression.
+- Final independent review found a valid whitespace-containing approved summary
+  failed Hugo's snapshot/frontmatter comparison. Reproduced with an actual red
+  Hugo build, then preserved exact summaries only for automation-v1; legacy
+  trimming stays unchanged. Root/prefix regression passed and reviewer confirmed
+  the finding resolved, with no remaining findings in the reviewed scope.
+- Final npm run test:pr: 323 Node/Hugo cases and 14 Chromium smoke journeys passed,
+  zero failures/skips. Focused binding/build/source-budget run: 39 passed.
+- npm run test:e2e:full: 710 journeys passed across desktop Chromium/Firefox/
+  WebKit and mobile Chromium/WebKit, zero failures/skips/flaky outcomes.
+  Enriched evidence/download/share cases also passed separately on all five
+  projects after adding an explicit changed-current-source assertion.
+
+### Browser size and retained evidence
+
+Measured the same 710-case full-matrix scope before/after optimization. The old
+run passed 708 cases and failed two; the corrected run passed all 710. Retained
+test-results/e2e disk usage fell from 46 MiB to 1.9 MiB (about 96%). Successful
+persistent-profile directories previously held 45,888,766 bytes, mostly Firefox
+caches; now they are removed only after restart and isolation assertions succeed.
+Failed profiles and failure-only traces/screenshots remain available.
+
+The successful run retained 725,855 file-content bytes in 481 output files, with
+no profile directories. The HTML report is separate (about 6.8 MiB disk usage).
+Generated sites/caches/resources are not included in hosted evidence uploads;
+allowlisted reports, downloaded calendars, coverage and exact build/site/source/
+fixture bindings retain seven-day retention. Artifact size is not a storage SLA.
+
+Enriched sites build once per run (one smoke, two full), not per browser/worker.
+Browser module sources total 171,967 bytes versus 172,570 before this optimization,
+including the stronger updated-source assertion. Node guards enforce a 192 KiB
+combined / 48 KiB per-module budget without reducing the 14-case smoke gate or
+five-project matrix. Exhaustive contract permutations stay in Node/Hugo tests.
+
+Local implementation does not complete live release gates: qualified Microsoft
+sources, approved model/budget/benchmark, actual bot-PR/current-head review
+enforcement, authorized Outlook plus second-client imports, and P7/P8 rollout
+remain unexecuted. Nothing was pushed, merged or deployed.

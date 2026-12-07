@@ -1,7 +1,8 @@
 # Implementation plan
 
 Status: P0/P1 delivered; P2/P3 offline foundations, P4 contributor tooling and P6
-legacy API implemented on branch. P5 enriched publication and P7/P8 remain pending.
+static API implemented on branch. P5 local enriched preparation/experience is
+implemented; authorized client imports and P7/P8 rollout remain gated.
 Branch: feat/automated-event-discovery.
 See [review](review.md) for plan iterations and [validation](validation.md) for
 the stopping rule and execution gates.
@@ -18,9 +19,10 @@ See [execution](execution.md) for precise scope and unexecuted checks.
 Subsequent P2/P3 implementations run against fixtures with a shared safe-fetch
 boundary; P4 has offline preparation/evaluation and a contributor skill, not
 automatic paid inference; P6 serves the existing public catalog as static data.
-The broad PR gate now passes 290 code/Hugo cases and 13 smoke journeys.
-Qualified Microsoft sources, real model benchmarks and P5 enriched UI/API parity
-are still incomplete. See [capabilities](capabilities.md) for executable commands
+The P5 PR gate passes 323 code/Hugo cases and 14 smoke journeys; generated
+root/prefix bundles cover enriched UI-model/share/calendar/API parity.
+Qualified Microsoft sources and real model benchmarks remain incomplete.
+See [capabilities](capabilities.md) for executable commands
 and [source feasibility](source-feasibility.md) for source limitations.
 No live source/model/schedule activation.
 

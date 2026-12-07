@@ -31,7 +31,7 @@ ajv.addFormat("source-host", (value) =>
   !/(^|\.)(localhost|local|internal|test|invalid)$/.test(value) &&
   /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(value));
 
-const kinds = ["common", "event", "catalog", "candidate", "source", "guides"];
+const kinds = ["common", "event", "catalog", "candidate", "source", "guides", "approval"];
 for (const kind of kinds) {
   const schema = JSON.parse(readFileSync(new URL(`../../schemas/automation/v1/${kind}.schema.json`, import.meta.url), "utf8"));
   ajv.addSchema(schema);

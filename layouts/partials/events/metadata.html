@@ -60,26 +60,20 @@
 {{- end -}}
 
 {{- $officialUrls := dict -}}
-{{- range $field := slice "catalogUrl" "registrationUrl" -}}
+{{- range $field := slice "catalogUrl" "registrationUrl" "officialUrl" -}}
   {{- if or (eq $field "catalogUrl") (isset $params (lower $field)) -}}
     {{- $value := index $params (lower $field) -}}
-    {{- $validUrl := false -}}
-    {{- if and (eq (printf "%T" $value) "string") (not (findRE `[\s\p{Z}\x00-\x20\x7f\x{FEFF}\\]` $value 1)) -}}
-      {{- with try (urls.Parse $value) -}}
-        {{- if and (not .Err) (eq .Value.Scheme "https") .Value.Host (not .Value.User) -}}{{- $validUrl = true -}}{{- end -}}
-      {{- end -}}
-    {{- end -}}
-    {{- if not $validUrl -}}
-      {{- errorf "%s: params.%s must be an absolute HTTPS URL without credentials or whitespace" $where $field -}}
-    {{- end -}}
+    {{- $checked := partial "events/validate-source-url.html" (dict "value" $value "nullable" false "where" (printf "%s: params.%s" $where $field)) -}}
     {{- $officialUrls = merge $officialUrls (dict $field $value) -}}
   {{- end -}}
 {{- end -}}
 
 {{- $format := index $params "catalogformat" -}}
-{{- if not (in (slice "ignite" "normalized") $format) -}}
-  {{- errorf "%s: params.catalogFormat must be \"ignite\" or \"normalized\"" $where -}}
+{{- if not (in (slice "ignite" "normalized" "automation-v1") $format) -}}
+  {{- errorf "%s: params.catalogFormat must be \"ignite\", \"normalized\" or \"automation-v1\"" $where -}}
 {{- end -}}
+{{- $publicSummary := strings.TrimSpace $summary -}}
+{{- if eq $format "automation-v1" -}}{{- $publicSummary = $summary -}}{{- end -}}
 
 {{- $keywords := slice -}}
 {{- with index $params "keywords" -}}
@@ -98,7 +92,7 @@
 {{- $metadata := dict
   "id" $id
   "name" $name
-  "summary" (strings.TrimSpace $summary)
+  "summary" $publicSummary
   "startDate" $dates.startDate
   "endDate" $dates.endDate
   "timeZone" $timeZone

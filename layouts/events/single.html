@@ -52,6 +52,14 @@
         <p><strong id="session-count">&mdash;</strong> sessions. {{ len $catalog.guide.paths }} curated guide{{ if ne (len $catalog.guide.paths) 1 }}s{{ end }}. Your own point of view.</p>
         <a class="text-link" href="#catalog">Browse the full catalog <span aria-hidden="true">&nearr;</span></a>
       </div>
+      {{- with $catalog.provenance }}
+      <p class="small-print" id="source-provenance">Catalog data <a href="{{ .sourceUrl }}" target="_blank" rel="noopener noreferrer">source</a>.
+        Retrieved {{ .retrievedAt }}.
+        Source update: {{ if .sourceUpdatedAt }}{{ .sourceUpdatedAt }}{{ else }}unknown{{ end }}.
+        Event time zone: {{ $event.timeZone }}.
+        {{ with $event.officialUrl }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">Official event website</a>.{{ end }}
+      </p>
+      {{- end }}
     </section>
 
     {{ partial "events/registration-notice.html" $event }}

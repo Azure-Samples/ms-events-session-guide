@@ -2,7 +2,7 @@
 // Licensed under the MIT license.
 
 import {
-  FILTER_DEFAULTS, createCatalog, filterCatalog, compareInstances, isScheduled,
+  FILTER_DEFAULTS, createCatalog, filterCatalog, compareInstances, isScheduled, preferredInstance,
   dateKey, getConflicts, readFilters, readViewState, writeFilters, restoreSaved, calendarExport,
   calendarSessions, normalizeSearch,
   getAudiencePaths, audienceRecommendations,
@@ -144,8 +144,25 @@ function durationLabel(instance) {
 
 function sessionTime(instance) {
   const element = node("span", "session-time");
-  element.append(icon("clock"), document.createTextNode(shortTime(instance)));
+  element.append(icon("clock"), document.createTextNode(
+    `${instance.status === "canceled" ? "Canceled · " : ""}${shortTime(instance)}`,
+  ));
   return element;
+}
+
+function calendarExclusion(instance) {
+  if (instance.status === "canceled") return "session canceled";
+  if (instance.status === "unscheduled") return "session unscheduled";
+  return isScheduled(instance) ? "" : "time not listed";
+}
+
+function excludedCalendarCount(instances) {
+  return instances.filter((instance) => calendarExclusion(instance)).length;
+}
+
+function calendarExclusionLabel(instances) {
+  return instances.some((instance) => ["canceled", "unscheduled"].includes(instance.status)) ?
+    "canceled, unscheduled, or without valid times" : "without times";
 }
 
 function updateURL() {
@@ -174,13 +191,15 @@ function selectedInstances() {
 }
 
 function pathInstances(path) {
-  return path.steps.map((step) => catalog.byCode.get(step.code).instances[0]);
+  return path.steps.map((step) => preferredInstance(catalog.byCode.get(step.code).instances));
 }
 
 function downloadCalendar(instances, name, filename, source = "session") {
   const scheduled = calendarSessions(instances);
   if (!scheduled.length) {
-    announce("No calendar file was created: these sessions have no listed start and end time.");
+    announce(instances.some((instance) => ["canceled", "unscheduled"].includes(instance.status)) ?
+      "No calendar file was created: these sessions are canceled, unscheduled, or have no valid listed start and end time." :
+      "No calendar file was created: these sessions have no listed start and end time.");
     return;
   }
   const slug = normalizeSearch(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "guide";
@@ -193,19 +212,20 @@ function downloadCalendar(instances, name, filename, source = "session") {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  const skipped = instances.filter((instance) => !isScheduled(instance)).length;
+  const skipped = excludedCalendarCount(instances);
   const overlaps = getConflicts(scheduled).size;
   telemetry?.trackComposition("calendar_export_requested", scheduled, {
     eventId: catalog.event.id, source, exportedCount: scheduled.length,
     skippedCount: skipped, conflictCount: overlaps,
   });
-  announce(`Calendar file ready: ${scheduled.length} session${scheduled.length === 1 ? "" : "s"}. If your browser downloads it, open the .ics file in your default calendar app and confirm the import.${skipped ? ` ${skipped} without times excluded.` : ""}${overlaps ? ` ${overlaps} overlapping sessions included.` : ""}`);
+  announce(`Calendar file ready: ${scheduled.length} session${scheduled.length === 1 ? "" : "s"}. If your browser downloads it, open the .ics file in your default calendar app and confirm the import.${skipped ? ` ${skipped} ${calendarExclusionLabel(instances)} excluded.` : ""}${overlaps ? ` ${overlaps} overlapping sessions included.` : ""}`);
 }
 
 function calendarActions(instance, source = "session") {
   const actions = node("div", "calendar-actions");
-  if (!isScheduled(instance)) {
-    actions.append(node("span", "calendar-unavailable", "Calendar unavailable: time not listed"));
+  const exclusion = calendarExclusion(instance);
+  if (exclusion) {
+    actions.append(node("span", "calendar-unavailable", `Calendar unavailable: ${exclusion}`));
     return actions;
   }
   const download = button("Calendar (.ics)", "save-button calendar-download", () => downloadCalendar(
@@ -220,7 +240,7 @@ function calendarActions(instance, source = "session") {
 function sessionCalendarActions(session, source = "catalog") {
   if (session.instances.length === 1) return calendarActions(session.instances[0], source);
   const actions = node("div", "calendar-actions");
-  if (!session.instances.some(isScheduled)) return calendarActions(session.instances[0], source);
+  if (!calendarSessions(session.instances).length) return calendarActions(session.instances[0], source);
   const choose = button("Choose calendar time", "save-button", () => openSession(session), "calendar");
   choose.setAttribute("aria-label", `Choose a calendar time for ${session.code}`);
   actions.append(choose);
@@ -229,15 +249,15 @@ function sessionCalendarActions(session, source = "catalog") {
 
 function renderGuideCalendar(buttonId, helpId, instances) {
   const scheduled = calendarSessions(instances);
-  const skipped = instances.filter((instance) => !isScheduled(instance)).length;
+  const skipped = excludedCalendarCount(instances);
   const count = scheduled.length;
   $(buttonId).disabled = count === 0;
   $(buttonId).replaceChildren(icon("calendar"), document.createTextNode(
     count ? `Add all ${count} session${count === 1 ? "" : "s"} to calendar (.ics)` : "Add entire guide to calendar (.ics)",
   ));
   $(helpId).textContent = count ?
-    `One .ics file with all ${count} scheduled session${count === 1 ? "" : "s"}; no agenda setup needed. Your browser may open it in your default calendar app or download it for you to open/import.${skipped ? ` ${skipped} without times excluded.` : ""}${getConflicts(scheduled).size ? " Overlapping sessions are included." : ""}` :
-    "Add a session with a listed start and end time to enable calendar import.";
+    `One .ics file with all ${count} scheduled session${count === 1 ? "" : "s"}; no agenda setup needed. Your browser may open it in your default calendar app or download it for you to open/import.${skipped ? ` ${skipped} ${calendarExclusionLabel(instances)} excluded.` : ""}${getConflicts(scheduled).size ? " Overlapping sessions are included." : ""}` :
+    `${skipped && calendarExclusionLabel(instances) !== "without times" ? "Canceled and unscheduled sessions are excluded. " : ""}Add a session with a listed start and end time to enable calendar import.`;
 }
 
 function persistAgenda() {
@@ -251,6 +271,10 @@ function refreshSavedViews() {
 }
 
 function toggleSaved(instance) {
+  if (instance.status === "canceled" && !saved.has(instance.id)) {
+    announce("Canceled sessions cannot be added to your agenda or calendar.");
+    return;
+  }
   const removed = saved.delete(instance.id);
   if (!removed) saved.add(instance.id);
   persistAgenda();
@@ -270,7 +294,7 @@ function addSessionsToAgenda(instances) {
   let added = 0;
   const sessionsAlreadySaved = new Set(selectedInstances().map((instance) => instance.sessionId));
   for (const instance of instances) {
-    if (sessionsAlreadySaved.has(instance.sessionId)) continue;
+    if (instance.status === "canceled" || sessionsAlreadySaved.has(instance.sessionId)) continue;
     saved.add(instance.id);
     sessionsAlreadySaved.add(instance.sessionId);
     added++;
@@ -278,7 +302,8 @@ function addSessionsToAgenda(instances) {
   persistAgenda();
   refreshSavedViews();
   const conflicts = getConflicts(selectedInstances()).size;
-  announce(`${added} session${added === 1 ? "" : "s"} added.${conflicts ? ` ${conflicts} saved sessions have overlapping times; review your agenda.` : " Review your agenda before attending."}`);
+  const canceled = instances.filter((instance) => instance.status === "canceled").length;
+  announce(`${added} session${added === 1 ? "" : "s"} added.${canceled ? ` ${canceled} canceled sessions excluded.` : ""}${conflicts ? ` ${conflicts} saved sessions have overlapping times; review your agenda.` : " Review your agenda before attending."}`);
 }
 
 function saveButton(instance, label = "Save") {
@@ -287,6 +312,10 @@ function saveButton(instance, label = "Save") {
   element.setAttribute("aria-pressed", String(isSaved));
   element.setAttribute("aria-label", `${isSaved ? "Remove" : "Save"} ${instance.code}, ${shortTime(instance)}`);
   element.dataset.saveInstance = instance.id;
+  if (instance.status === "canceled" && !isSaved) {
+    element.disabled = true;
+    element.title = "Canceled sessions cannot be added to your agenda or calendar";
+  }
   return element;
 }
 
@@ -328,7 +357,7 @@ function renderPath() {
     title.append(button(session.title, "step-title", () => openSession(session)));
     const bottom = node("div", "step-bottom");
     const isSaved = session.instances.some((instance) => saved.has(instance.id));
-    bottom.append(sessionTime(session.instances[0]),
+    bottom.append(sessionTime(preferredInstance(session.instances)),
       button(isSaved ? "Saved to agenda" : "Session brief", "text-link", () => openSession(session), isSaved ? "check" : "arrow"));
     card.append(kicker, title, node("p", "step-why", step.why), bottom, sessionCalendarActions(session, "path"));
     item.append(node("span", "step-number", String(index + 1).padStart(2, "0")), card);
@@ -406,7 +435,7 @@ function recordEmptyResults(count) {
 }
 
 function sessionCard(session) {
-  const first = session.instances[0];
+  const first = preferredInstance(session.instances);
   const recommendations = audienceRecommendations(session, audience);
   const article = node("article", "session-card");
   const top = node("div", "card-top");
@@ -440,12 +469,20 @@ function sessionCard(session) {
   save.setAttribute("aria-label", `${hasSaved ? "Manage saved times for" : "Save"} ${session.code}`);
   save.setAttribute("aria-pressed", String(hasSaved));
   save.dataset.focusKey = `catalog-save-${session.sessionId}`;
+  if (session.instances.length === 1 && first.status === "canceled" && !hasSaved) {
+    save.disabled = true;
+    save.title = "Canceled sessions cannot be added to your agenda or calendar";
+  }
   const inGuide = draft.steps.some((step) => step.session.sessionId === session.sessionId);
   const add = button("", "save-button card-guide-button", () => addToDraft(first), inGuide ? "check" : "route");
   add.setAttribute("aria-label", inGuide ? `${session.code} is already in custom guide` : `Add ${session.code} to custom guide`);
   add.setAttribute("aria-pressed", String(inGuide));
   add.dataset.focusKey = `catalog-guide-${session.sessionId}`;
   add.title = inGuide ? "Already in your custom guide" : "Add to custom guide";
+  if (first.status === "canceled") {
+    add.disabled = true;
+    add.title = "This occurrence is canceled; open the session brief to review other times";
+  }
   actions.append(save, add);
   footer.append(button("Session brief", "text-link", () => openSession(session), "arrow"), actions);
   article.append(meta, tags, footer, sessionCalendarActions(session));
@@ -507,30 +544,70 @@ function renderDialog() {
       formatDate(instance.start, { weekday: "long", month: "short", day: "numeric" }) : "Time not listed"),
     node("p", "", `${timeRange(instance)} · ${durationLabel(instance)}`),
     node("p", "", `${instance.location || "Location not listed"} · ${instance.delivery.join(" + ") || "Attendance not listed"}`));
-    if (instance.viewing.length) info.append(node("p", "", instance.viewing.join(" · ")));
+    if (instance.status !== undefined) {
+      const state = {
+        scheduled: "Scheduled", unscheduled: "Unscheduled", canceled: "Canceled", unknown: "Unknown",
+      }[instance.status];
+      info.append(node("strong", instance.status === "canceled" ? "conflict-label" : "", `Schedule: ${state}`));
+      for (const [key, label] of [["onsite", "Onsite"], ["liveOnline", "Live online"], ["recording", "Recording"]]) {
+        const fact = instance.attendance[key];
+        info.append(node("p", "", `${label}: ${fact.value === null ? "Unknown" : fact.value ? "Yes" : "No"}`));
+        if (fact.evidence) {
+          const source = node("a", "text-link", `${label} source: ${fact.evidence.excerpt}`);
+          source.href = fact.evidence.url;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          info.append(source, node("small", "", `Observed ${fact.evidence.observedAt}`));
+        }
+      }
+      if (isScheduled(instance)) {
+        for (const [label, zone] of [["Event time", catalog.event.timeZone],
+          ["Local time", Intl.DateTimeFormat().resolvedOptions().timeZone]]) {
+          const formatter = new Intl.DateTimeFormat("en-US", {
+            timeZone: zone, month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+          });
+          info.append(node("p", "", `${label}: ${formatter.format(new Date(instance.start))} – ${formatter.format(new Date(instance.end))}`));
+        }
+      }
+      const official = node("a", "text-link", instance.officialUrl ?
+        "Open official session" : "Official session link unavailable — open official catalog");
+      official.href = instance.officialUrl ?? catalog.event.catalogUrl;
+      official.target = "_blank";
+      official.rel = "noopener noreferrer";
+      info.append(official);
+    } else if (instance.viewing.length) info.append(node("p", "", instance.viewing.join(" · ")));
     row.append(info);
     if (!snapshot) row.append(saveButton(instance));
     row.append(calendarActions(instance));
     content.append(row);
   }
-  content.append(node("p", "dialog-note", "Calendar (.ics) provides an event for your default calendar app. Depending on your browser settings, it may open automatically or download locally; open the file to import it in Outlook, Apple Calendar, or another calendar app. These are personal calendar entries, not seat reservations."));
+  content.append(node("p", "dialog-note", "Calendar (.ics) provides an event for your default calendar app. Depending on your browser settings, it may open automatically or download locally; open the file to import it in Outlook, Apple Calendar, or another calendar app. These are personal calendar entries, not seat reservations. A 15-minute reminder is requested; client settings may override it. Downloads are snapshots, not live subscriptions. Reimport may update or duplicate entries depending on your calendar app."));
   if (!snapshot) {
-    const first = session.instances.find((instance) => matchingIds.has(instance.id)) || session.instances[0];
+    const matching = session.instances.filter((instance) => matchingIds.has(instance.id));
+    const first = preferredInstance(matching.length ? matching : session.instances);
     const inGuide = draft.steps.some((step) => step.session.sessionId === session.sessionId);
     const add = button(inGuide ? "Already in your custom guide" : "Add to my custom guide", "button dialog-official",
       () => addToDraft(first), inGuide ? "check" : "route");
     add.dataset.focusKey = "dialog-add-guide";
+    if (first.status === "canceled") {
+      add.disabled = true;
+      add.title = "This occurrence is canceled";
+    }
     content.append(add);
   } else {
     const current = catalog.byId.get(session.sessionId);
     if (current) content.append(button("View current catalog listing", "button dialog-official", () => openSession(current), "arrow"));
   }
+  const enriched = session.instances.some((instance) => instance.status !== undefined);
   const official = node("a", "text-link dialog-official", `Open official ${catalog.event.name} catalog`);
   official.href = catalog.event.catalogUrl;
   official.target = "_blank";
   official.rel = "noopener noreferrer";
   official.append(icon("arrow-up"));
-  content.append(official, node("p", "dialog-note", `Look up ${session.code} in the official catalog to confirm attendance and registration. Saving here does not reserve a seat. Times throughout this page use ${timeZone()}.`));
+  if (!enriched) content.append(official);
+  content.append(node("p", "dialog-note", enriched ?
+    `Use the official session or catalog links above to confirm attendance and registration. Saving here does not reserve a seat. Selected display time zone: ${timeZone()}.` :
+    `Look up ${session.code} in the official catalog to confirm attendance and registration. Saving here does not reserve a seat. Times throughout this page use ${timeZone()}.`));
   if (focusKey === "dialog-add-guide") {
     content.querySelector('[data-focus-key="dialog-add-guide"]')?.focus({ preventScroll: true });
   }
@@ -540,14 +617,15 @@ function renderAgenda() {
   const focusKey = document.activeElement?.dataset.focusKey;
   const instances = selectedInstances().sort(compareInstances);
   const conflicts = getConflicts(instances);
-  const scheduled = instances.filter(isScheduled);
+  const scheduled = calendarSessions(instances);
   $("nav-saved-count").textContent = String(instances.length);
   $("agenda-empty").hidden = instances.length > 0;
   $("export-calendar").disabled = scheduled.length === 0;
   $("clear-agenda").disabled = instances.length === 0;
   $("agenda-summary").replaceChildren();
   if (instances.length) {
-    $("agenda-summary").append(node("span", "", `${instances.length} saved · ${scheduled.length} with a listed time${instances.length > scheduled.length ? ` · ${instances.length - scheduled.length} not included in calendar export` : ""}`));
+    const enriched = instances.some((instance) => instance.status !== undefined);
+    $("agenda-summary").append(node("span", "", `${instances.length} saved · ${scheduled.length} ${enriched ? "eligible for calendar" : "with a listed time"}${instances.length > scheduled.length ? ` · ${instances.length - scheduled.length} ${enriched ? "canceled, unscheduled, or without valid times " : ""}not included in calendar export` : ""}`));
     if (conflicts.size) $("agenda-summary").append(node("span", "conflict-label", `${conflicts.size} sessions overlap. Pick an alternative time or remove a session.`));
     else $("agenda-summary").append(node("span", "", "No overlapping times."));
   }
@@ -564,7 +642,7 @@ function renderAgenda() {
     }
     const row = node("article", `agenda-item${conflicts.has(instance.id) ? " has-conflict" : ""}`);
     const time = node("div", "agenda-item-time", timeRange(instance));
-    time.append(node("small", "", durationLabel(instance)));
+    time.append(node("small", "", `${instance.status === "canceled" ? "Canceled · " : ""}${durationLabel(instance)}`));
     const body = node("div", "agenda-item-body");
     body.append(button(instance.title, "agenda-item-title", () => openSession(catalog.byId.get(instance.sessionId))),
       node("p", "agenda-item-detail", `${instance.code} · ${instance.location || "Location not listed"} · ${instance.delivery.join(" + ")}`));
@@ -678,6 +756,10 @@ function moveStep(index, delta) {
 }
 
 function addToDraft(instance) {
+  if (instance.status === "canceled") {
+    announce("This occurrence is canceled and cannot be added to your custom guide or calendar.");
+    return;
+  }
   if (draft.steps.some((step) => step.session.sessionId === instance.sessionId)) {
     announce("That session is already in your custom guide. Edit its note or order in Create a guide.");
     return;
@@ -723,7 +805,7 @@ function customizePath() {
   replaceDraft({
     version: 2, eventId: catalog.event.id, title: path.name, summary: path.description,
     steps: path.steps.map((step) => ({
-      session: snapshotSession(catalog.byCode.get(step.code).instances[0]),
+      session: snapshotSession(preferredInstance(catalog.byCode.get(step.code).instances)),
       note: `${step.why}\n\nTake this home: ${step.takeaway}`,
     })),
   }, "Your editable copy is ready. Set the order, add notes, and create a share link.");

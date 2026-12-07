@@ -1,0 +1,49 @@
+{{- /*
+  An enriched, reviewed P1 snapshot. Legacy formats deliberately retain their old
+  field projections; only this explicit format carries verified attendance.
+*/ -}}
+{{- $source := .source -}}
+{{- $where := .where -}}
+{{- $result := dict "instances" slice "updated" "" -}}
+{{- if or (not (reflect.IsMap $source)) (ne $source.schemaVersion (float 1)) (not (reflect.IsMap $source.event)) (not (reflect.IsSlice $source.instances)) -}}
+  {{- errorf "%s must be an automation-v1 catalog snapshot" $where -}}
+{{- else -}}
+{{- range $key, $value := $source -}}
+  {{- if not (in (slice "schemaVersion" "event" "provenance" "instances") $key) -}}{{- errorf "%s contains unsupported field %q" $where $key -}}{{- end -}}
+{{- end -}}
+{{- if or (not $source.instances) (gt (len $source.instances) 20000) -}}{{- errorf "%s needs 1 to 20000 occurrences" $where -}}{{- end -}}
+{{- $provenance := partial "events/validate-provenance.html" (dict "value" $source.provenance "where" (printf "%s.provenance" $where)) -}}
+{{- $converted := slice -}}
+{{- range $index, $item := $source.instances -}}
+  {{- $label := printf "%s.instances[%d]" $where $index -}}
+  {{- if not (reflect.IsMap $item) -}}{{- errorf "%s must be an object" $label -}}{{- continue -}}{{- end -}}
+  {{- if not (isset $item "officialUrl") -}}{{- errorf "%s.officialUrl must be explicit, using null when unknown" $label -}}{{- end -}}
+  {{- $url := partial "events/validate-source-url.html" (dict "value" $item.officialUrl "nullable" true "where" (printf "%s.officialUrl" $label)) -}}
+  {{- if not (in (slice "scheduled" "unscheduled" "canceled" "unknown") $item.status) -}}{{- errorf "%s.status is invalid" $label -}}{{- end -}}
+  {{- $attendance := partial "events/validate-attendance.html" (dict "value" $item.attendance "where" (printf "%s.attendance" $label)) -}}
+  {{- $start := partial "events/validate-source-time.html" (dict "value" $item.start "nullable" true "where" (printf "%s.start" $label)) -}}
+  {{- $end := partial "events/validate-source-time.html" (dict "value" $item.end "nullable" true "where" (printf "%s.end" $label)) -}}
+  {{- if ne (eq $start nil) (eq $end nil) -}}{{- errorf "%s start/end must both be null or both set" $label -}}{{- end -}}
+  {{- if and (eq $item.status "scheduled") (eq $start nil) -}}{{- errorf "%s scheduled status requires times" $label -}}{{- end -}}
+  {{- if and (eq $item.status "unscheduled") (ne $start nil) -}}{{- errorf "%s unscheduled status cannot have times" $label -}}{{- end -}}
+  {{- if and $start $end -}}
+    {{- with try (time.AsTime $start) -}}
+      {{- if not .Err -}}
+        {{- $startTime := .Value -}}
+        {{- with try (time.AsTime $end) -}}
+          {{- if and (not .Err) (ne (div (float (sub .Value.UnixMilli $startTime.UnixMilli)) 60000) $item.duration) -}}{{- errorf "%s duration must match its actual instants" $label -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $converted = $converted | append (merge $item (dict "start" (or $start "") "end" (or $end ""))) -}}
+{{- end -}}
+{{- $legacy := partial "events/format-normalized.html" (dict "source" (dict "instances" $converted "updated" (or $provenance.sourceUpdatedAt "")) "where" $where) -}}
+{{- $instances := slice -}}
+{{- range $index, $item := $legacy.instances -}}
+  {{- $original := index $source.instances $index -}}
+  {{- $instances = $instances | append (merge $item (dict "officialUrl" $original.officialUrl "status" $original.status "attendance" $original.attendance)) -}}
+{{- end -}}
+{{- $result = dict "instances" $instances "updated" $legacy.updated "provenance" $provenance "sourceEvent" $source.event -}}
+{{- end -}}
+{{- return $result -}}

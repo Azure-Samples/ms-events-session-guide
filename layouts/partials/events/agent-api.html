@@ -1,5 +1,5 @@
 {{- /*
-  P6 legacy-catalog foundation, not the P5 enriched public model. Read the
+  Legacy and enriched public catalogs share this projection. Read the
   already validated UI payload, never source resource permalinks. Request every
   generated RelPermalink explicitly so Hugo publishes even unlinked details.
 */ -}}
@@ -13,6 +13,7 @@
   {{- $event := $catalog.event -}}
   {{- $base := printf "api/v1/events/%s" $event.id -}}
   {{- $freshness := dict "sourceUpdatedAt" (or $payload.updated nil) "retrievedAt" nil -}}
+  {{- with $payload.provenance -}}{{- $freshness = dict "sourceUpdatedAt" .sourceUpdatedAt "retrievedAt" .retrievedAt -}}{{- end -}}
   {{- $sessions := newScratch -}}
   {{- $codes := newScratch -}}
   {{- range $payload.instances -}}
@@ -27,22 +28,26 @@
     {{- $occurrences := slice -}}
     {{- $summaries := slice -}}
     {{- range $instances -}}
+      {{- $facts := $attendance -}}
+      {{- $status := "unknown" -}}
+      {{- if isset . "attendance" -}}{{- $facts = .attendance -}}{{- end -}}
+      {{- if isset . "status" -}}{{- $status = .status -}}{{- end -}}
       {{- $summary := dict
         "id" .id "start" (or .start nil) "end" (or .end nil)
-        "duration" .duration "location" .location "status" "unknown"
-        "attendance" $attendance "delivery" .delivery "viewing" .viewing
+        "duration" .duration "location" .location "status" $status
+        "attendance" $facts "delivery" .delivery "viewing" .viewing
         "title" .title "speakers" .speakers "type" .type "level" .level
         "topics" .topics "audiences" .audiences
       -}}
       {{- $summaries = $summaries | append $summary -}}
-      {{- $occurrences = $occurrences | append (merge . $summary (dict "officialUrl" nil)) -}}
+      {{- $occurrences = $occurrences | append (merge . $summary (dict "officialUrl" .officialUrl)) -}}
     {{- end -}}
     {{- $detail := dict
       "schemaVersion" 1 "eventId" $event.id "sessionId" $first.sessionId
       "code" $first.code "title" $first.title "description" $first.description
       "speakers" $first.speakers "type" $first.type "level" $first.level
       "topics" $first.topics "audiences" $first.audiences
-      "officialUrl" nil "catalogUrl" $event.catalogUrl
+      "officialUrl" $first.officialUrl "catalogUrl" $event.catalogUrl
       "timeZone" $event.timeZone "freshness" $freshness "occurrences" $occurrences
     -}}
     {{- $resource := resources.FromString (printf "%s/sessions/%s.json" $base $token) (jsonify $detail) -}}
@@ -98,7 +103,7 @@
     "schemaVersion" 1 "eventId" $event.id "catalogVersion" $event.catalogVersion
     "kind" "learning-sequence" "audiences" $catalog.guide.audiences "paths" $paths
   )) -}}
-  {{- $events = $events | append (dict
+  {{- $entry := dict
     "id" $event.id "name" $event.name "summary" $event.summary
     "startDate" $event.startDate "endDate" $event.endDate "timeZone" $event.timeZone
     "url" $event.url "catalogUrl" $event.catalogUrl
@@ -106,7 +111,9 @@
     "catalogVersion" $event.catalogVersion "freshness" $freshness
     "sessionCount" $total "occurrenceCount" (len $payload.instances)
     "sessionsUrl" $indexUrl "guidesUrl" $guides.RelPermalink
-  ) -}}
+  -}}
+  {{- with $event.officialUrl -}}{{- $entry = merge $entry (dict "officialUrl" .) -}}{{- end -}}
+  {{- $events = $events | append $entry -}}
 {{- end -}}
 {{- $resource := resources.FromString "api/v1/events.json" (jsonify (dict "schemaVersion" 1 "events" $events)) -}}
 {{- $eventsUrl := $resource.RelPermalink -}}
@@ -114,9 +121,9 @@
 
 Entry: [eventsJSON](%s)
 
-This is the P6 legacy-catalog foundation, generated from the same validated public
-catalog and manifest inputs as the UI. New P5 enriched event bundles are not yet
-wired or parity-verified. No raw source catalogs, private agendas, browser-local
+This API is generated from the same validated public catalog and manifest inputs
+as the UI. It supports legacy catalogs and enriched automation-v1 bundles.
+No raw source catalogs, private agendas, browser-local
 drafts, or shared user snapshots are exposed by this API.
 
 ## Fetch protocol
@@ -142,10 +149,12 @@ filename is the full lowercase SHA-256 of the UTF-8 sessionId, not its code.
   registrationUrl, catalogVersion, freshness, sessionCount, occurrenceCount,
   sessionsUrl, guidesUrl}. Dates are YYYY-MM-DD; timeZone is IANA. registrationUrl
   is HTTPS or null; catalogUrl is the official catalog, url the local event page.
+  Optional officialUrl is the reviewed HTTPS event homepage when supplied.
   Counts are integers. catalogVersion is the UI's normalized-content version.
 - Freshness: {sourceUpdatedAt: string|null, retrievedAt: string|null}.
   sourceUpdatedAt preserves normalized.updated when supplied; it is a source
-  label, not independently verified. retrievedAt is null for all legacy sources.
+  label, not independently verified. For automation-v1, freshness uses its
+  validated source provenance; retrievedAt is null for legacy sources.
   Build time is never substituted for retrieval/source verification.
 - Session index: {schemaVersion, eventId, catalogVersion, page, pageSize,
   pageCount, total, occurrenceCount, next, sessions: Summary[]}. page is 1-based,
@@ -163,17 +172,21 @@ filename is the full lowercase SHA-256 of the UTF-8 sessionId, not its code.
   Convert instants using the event timeZone or the consumer's local time zone.
   Unscheduled instances retain null times; status is "unknown" for legacy data
   (a time is not proof of confirmed, active, or noncanceled attendance).
-- Attendance: {onsite, liveOnline, recording}; each is {value: null,
-  evidence: null} for this legacy foundation. All legacy verified attendance
+- Enriched status is scheduled, unscheduled, canceled or unknown. Do not schedule
+  canceled or unscheduled occurrences as active attendance entries.
+- Attendance: {onsite, liveOnline, recording}; each has value true, false or null.
+  Known true/false values require evidence {url, observedAt, excerpt}; unknown
+  values have null evidence. All legacy verified attendance
   remains unknown. Original delivery/viewing labels are preserved separately:
   "Online", "Live", or recording labels alone do not verify live-online access.
-  Do not recommend these as verified live-online-only choices.
+  A live-online-only choice needs a scheduled, noncanceled occurrence with an
+  explicit true liveOnline fact and evidence.
 - Session detail: {schemaVersion, eventId, sessionId, code, title, description,
   speakers, type, level, topics, audiences, officialUrl, catalogUrl, timeZone,
   freshness, occurrences: Occurrence[]}. All occurrences of a session are included.
   Occurrence adds sessionId, code, description, officialUrl to OccurrenceSummary.
-  officialUrl is null because legacy direct official session URLs are unknown;
-  catalogUrl is the separately labeled fallback, never a purported direct link.
+  officialUrl is an HTTPS source session link or null when unknown (all legacy
+  links are unknown); catalogUrl is a separately labeled catalog fallback.
 - Guides: {schemaVersion, eventId, catalogVersion, kind: "learning-sequence",
   audiences: {id,label}[], paths: Path[]}.
 - Path: {id, name, audience, label, headline, description, outcome, fit,

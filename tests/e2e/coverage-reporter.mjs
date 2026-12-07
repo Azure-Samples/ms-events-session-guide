@@ -26,7 +26,9 @@ export default class CoverageReporter {
   }
 
   async onEnd(result) {
-    const specification = await readFile("tests/e2e/e2e-tests.md", "utf8");
+    const specification = (await Promise.all([
+      "tests/e2e/e2e-tests.md", "docs/event-automation/browser-cases.md",
+    ].map((path) => readFile(path, "utf8")))).join("\n");
     const cases = [...specification.matchAll(/^### (E2E-\d{3}) \[([^\]]+)\] (.+)$/gm)]
       .map(([, id, priority, title]) => {
         const tests = [...this.records.values()].filter((test) => test.caseId === id);

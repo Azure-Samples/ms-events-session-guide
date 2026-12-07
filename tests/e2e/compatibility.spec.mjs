@@ -1,4 +1,5 @@
 import { deflateSync } from "node:zlib";
+import { rm } from "node:fs/promises";
 import {
   test, expect, C, FACTS, GOLDEN, eventPath, ready, card, goldenGuide,
   saveOccurrence, addSession, waitAgenda, waitDraft, expectDraft, expectShared,
@@ -64,6 +65,7 @@ test("E2E-019 real persistent-profile browser restart restores only that profile
       localStorage.getItem("ms-events-guide:contoso-dev-days-2026:draft:v1"),
     ])).toEqual([null, null]);
   });
+  await rm(profile, { recursive: true, force: true });
 });
 
 async function tabTo(page, control, direction = "Tab") {

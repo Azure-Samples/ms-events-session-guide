@@ -1,7 +1,7 @@
 # Implemented offline capabilities and preview
 
-These are branch-local P2/P3/P4/P6 foundations. Qualified Microsoft source
-adapters, live model qualification, P5 enriched publication/UI parity, and
+These are branch-local P2/P3/P4/P5/P6 capabilities. Qualified Microsoft source
+adapters, live model qualification, authorized calendar-client imports, and
 P7/P8 rollout are not complete. Nothing here authorizes a live fetch, paid
 model call, automatic PR, merge, or deployment.
 
@@ -112,7 +112,48 @@ readyForHumanReview result is not approval, source truth, proof of model
 processing, model qualification, or permission to publish. No paid inference
 client or unattended model command is implemented.
 
-## P6: static HTTP preview of existing public catalogs
+## P5: reviewed bundle preparation and synthetic preview
+
+```sh
+npm run prepare:event -- CATALOG PROPOSAL EVALUATION APPROVAL AUTHORIZED_TASK
+npm run preview:automation
+```
+
+Preparation reads five JSON artifacts and emits a virtual bundle, not files,
+commits or approvals. Keep the retained authorized task outside model-controlled
+outputs. Preparation recomputes catalog/evidence/task/proposal/evaluation hashes,
+requires both segment guides and matching local human-attestation bindings,
+and rejects stale inputs or browser-incompatible fields. Even a time-only change
+currently needs fresh bindings; automatic carry-forward is not implemented.
+An attestation is not authenticated reviewer identity or permission to publish.
+
+The three output files are the event's index.md front matter, catalog.json
+snapshot and guides.json. New bundles explicitly use catalogFormat=automation-v1;
+legacy Ignite/normalized catalogs and shared-link shapes retain their contracts.
+Enriched bundles carry source retrieval/update metadata, official links,
+cancellation and evidence-backed attendance facts into the page, browser model,
+immutable shared snapshots and static API.
+
+The preview command builds an isolated, telemetry-disabled synthetic site under
+test-results/automation-preview-* without changing production content or starting
+a server. Its JSON output contains publicDir, eventPath, exact synthetic bindings,
+and a Hugo serve command on port 1315; the existing port-1313 preview is untouched.
+Follow that printed command to browse before merging. Fixtures are authored test
+data, not real AI recommendations or human approval.
+
+The manual-only event-automation-preview.yml workflow builds and retains this
+static preview for seven days, with read-only permissions and no inference or
+deployment. Its dispatch entry must first exist on the default branch; remote
+workflow execution has not been demonstrated from this unmerged branch.
+
+Calendar downloads now include a direct official session URL, or a labeled
+official-catalog fallback, and a 15-minute DISPLAY reminder. Canceled and
+unscheduled occurrences are excluded; guide defaults prefer a noncanceled repeat.
+Downloads/shared links remain immutable snapshots, not subscriptions; importing
+again is not guaranteed to update existing appointments. Client settings may
+override reminders. Actual Outlook/second-client imports remain unexecuted.
+
+## P6: static HTTP preview of validated public catalogs
 
 Build locally with the existing npm run build or use npm run dev; no merge or
 GitHub Pages deployment is needed. The generated entry is /agents.md relative to
@@ -127,7 +168,8 @@ repository-prefix deployments use the same validated UI catalog facts.
 Legacy verified attendance, cancellation state and direct official session URLs
 remain unknown. Original delivery/viewing labels and the official catalog URL
 are separate; build time never substitutes for source retrieval verification.
-P5 enriched metadata is not yet propagated into either UI or this legacy API.
+Enriched automation-v1 data supplies explicit attendance/status/link/evidence
+and freshness values; generated-bundle integration covers root/prefix parity.
 
 ## Regression commands
 

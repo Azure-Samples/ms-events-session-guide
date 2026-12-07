@@ -16,6 +16,7 @@ npm run validate:automation -- candidate path/to/candidate.json
 npm run validate:automation -- source path/to/source.json
 npm run validate:automation -- event path/to/event.json
 npm run validate:automation -- guides path/to/proposal.json path/to/catalog.json
+npm run validate:automation -- approval path/to/approval.json
 ```
 
 Success writes one JSON result to stdout. Failure writes a diagnostic to stderr,
@@ -32,8 +33,9 @@ side effects. The declared file limits are not a complete hostile-runtime sandbo
 | source | One adapter capability (discovery or catalog), version, exact allowed hostnames and positive request/page/byte/timeout limits; access review is explicit and approved review needs its timestamp |
 | catalog | schemaVersion 1 envelope, event metadata, provenance and bounded instances; IDs unique and session/code mappings one-to-one; schedule, status and attendance are explicit |
 | guides | schemaVersion 1 proposal, both segments, full-pool session coverage declaration, exact catalog/evidence hashes and rubric/prompt/model/config versions; unique paths and valid nonrepeated session references |
+| approval | P5 local human-attestation envelope, decision=approved, eventId, exact catalog/evidence/proposal/evaluation/task SHA-256 bindings, approvedBy and approvedAt |
 
-Candidate/source/catalog/guides envelopes require schemaVersion=1. Embedded and
+Candidate/source/catalog/guides/approval envelopes require schemaVersion=1. Embedded and
 standalone event metadata use the event schema's v1 URN; they have no independent
 version flag. Unknown extra fields are rejected, not silently discarded.
 P2 adds optional candidate sourceStatus to distinguish source scheduling facts
@@ -57,7 +59,15 @@ not official-domain ownership, DNS/public-IP safety, redirects, authorization,
 terms, pagination completeness, or permission to fetch. Those are P2/P3 gates.
 Guide validation checks references, declarations and bindings, not actual model
 coverage, claim truth, editorial quality, approval, or permission to publish.
-Scorecards and publication approval manifests remain P4/P5 work.
+P4 scorecards and P5 approval bindings add deterministic preparation gates;
+neither verifies reviewer identity or grants publication permission.
+
+The approval shape is exactly `{schemaVersion, decision, eventId, catalogHash,
+evidenceHash, proposalHash, evaluationHash, taskHash, approvedBy, approvedAt}`.
+The preparation command additionally requires the trusted retained authorized
+task, recomputes its current full-input binding, and rejects stale artifacts
+even if their individual schemas pass. Attestations are not emitted into public
+content. Final PR-head verification and genuine reviewer approval remain P7 gates.
 
 ## Identity, hashing and updates
 
@@ -92,4 +102,7 @@ modify published catalogs, browser storage, calendar behavior, or shared snapsho
 Legacy import preserves session/occurrence/code identities, translates empty
 start/end to null, and records all verified attendance facts as unknown. It
 rejects enriched/versioned records rather than silently dropping their evidence.
-Hugo/UI propagation and reviewed publication of the new fields belong to P5.
+P5 adds explicit automation-v1 projection through Hugo, browser models, immutable
+shares, calendars and the static API. Preparation validates the narrower browser
+text/identifier/URL bounds before emitting a bundle, without truncating approved
+inputs. Legacy normalized/ Ignite field projections remain unchanged.

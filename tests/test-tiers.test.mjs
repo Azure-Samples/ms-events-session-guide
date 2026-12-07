@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
 import full from "../playwright.config.mjs";
 import smoke from "../playwright.smoke.config.mjs";
 
@@ -18,6 +18,27 @@ test("smoke is Chromium-only and cannot overwrite full-suite evidence", () => {
   assert.equal(full.webServer.reuseExistingServer, false);
   assert.equal(smoke.retries, 0);
   assert.equal(full.use.contextOptions.reducedMotion, "reduce");
+});
+
+test("browser sources and hosted evidence stay bounded without dropping failure diagnostics", async () => {
+  const files = (await readdir("tests/e2e")).filter((name) => name.endsWith(".mjs"));
+  const sizes = await Promise.all(files.map(async (name) => {
+    const { size } = await stat(`tests/e2e/${name}`);
+    assert.ok(size <= 48 * 1024, `${name} exceeds the 48 KiB source budget`);
+    return size;
+  }));
+  assert.ok(sizes.reduce((sum, size) => sum + size, 0) <= 192 * 1024, "Browser sources exceed 192 KiB");
+  assert.equal(full.use.trace, "retain-on-failure");
+  assert.equal(full.use.screenshot, "only-on-failure");
+  for (const name of ["e2e", "pages"]) {
+    const workflow = await readFile(`.github/workflows/${name}.yml`, "utf8");
+    const paths = workflow.split("name: Retain")[1].split("retention-days:")[0];
+    assert.doesNotMatch(paths, /^\s+test-results\/\s*$|path: test-results\/e2e-smoke\*/m);
+    assert.match(paths, /-build\.json/);
+    assert.match(paths, /-coverage\.json/);
+    assert.match(paths, /-results\.json/);
+    assert.match(paths, /-\*-manifest\.json/);
+  }
 });
 
 function discover(config) {

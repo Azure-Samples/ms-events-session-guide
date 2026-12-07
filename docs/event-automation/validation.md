@@ -1,6 +1,6 @@
 # Validation and execution evidence
 
-Status: target coverage; observed P0/P1 results are in [execution](execution.md).
+Status: target coverage; observed package results are in [execution](execution.md).
 Rows below describe the full initiative, not completed coverage.
 Use the existing Node test runner, Hugo build fixtures, Playwright tiers, and
 ical.js. Add tests alongside the responsible implementation, not a second runner.
@@ -49,6 +49,18 @@ Existing Node tests and npm run test:pr protect routine changes; use targeted
 selectors for the work package first. Full npm run test:e2e:full runs for the
 release candidate and native PR matrix. Browser tiers run sequentially because
 they own port 1414. Leave the existing local preview unchanged.
+
+Keep exhaustive input permutations in Node/Hugo cases and browser tests focused
+on actual wiring/downloads. Browser modules have a 192 KiB combined source budget
+and a 48 KiB per-file budget, enforced by tests/test-tiers.test.mjs. Enriched
+fixture sites build once per run before the site manifest, not per worker or
+browser; smoke builds only the original, full builds original and updated.
+Successful persistent-profile restart cases delete their own profile only after
+all assertions; failures retain it. Traces/screenshots remain failure-only.
+Hosted uploads allowlist reports, calendars, failures, coverage and exact build/
+source/site/fixture bindings, excluding disposable generated sites and caches.
+Compare the same full matrix when reporting size reductions; subset size is not
+full-run evidence.
 
 Actual client imports require an explicitly authorized disposable calendar/client.
 Prior ad-hoc Outlook API event creation is not .ics import evidence. Until the

@@ -1,0 +1,35 @@
+{{- $facts := .value -}}
+{{- $where := .where -}}
+{{- if not (reflect.IsMap $facts) -}}
+  {{- errorf "%s must contain onsite, liveOnline and recording facts" $where -}}
+  {{- $facts = dict -}}
+{{- end -}}
+{{- range $key, $value := $facts -}}
+  {{- if not (in (slice "onsite" "liveOnline" "recording") $key) -}}{{- errorf "%s contains an unsupported fact %q" $where $key -}}{{- end -}}
+{{- end -}}
+{{- range $name := slice "onsite" "liveOnline" "recording" -}}
+  {{- $fact := index $facts $name -}}
+  {{- $label := printf "%s.%s" $where $name -}}
+  {{- if not (reflect.IsMap $fact) -}}
+    {{- errorf "%s must be an explicit value/evidence object" $label -}}
+    {{- continue -}}
+  {{- end -}}
+  {{- if or (ne (len $fact) 2) (not (isset $fact "value")) (not (isset $fact "evidence")) -}}{{- errorf "%s must have exactly value and evidence" $label -}}{{- end -}}
+  {{- $value := index $fact "value" -}}
+  {{- $evidence := index $fact "evidence" -}}
+  {{- if eq $value nil -}}
+    {{- if ne $evidence nil -}}{{- errorf "%s unknown value needs null evidence" $label -}}{{- end -}}
+  {{- else if eq (printf "%T" $value) "bool" -}}
+    {{- if not (reflect.IsMap $evidence) -}}
+      {{- errorf "%s known value requires source evidence" $label -}}
+    {{- else -}}
+      {{- if or (ne (len $evidence) 3) (not (isset $evidence "url")) (not (isset $evidence "observedAt")) (not (isset $evidence "excerpt")) -}}{{- errorf "%s evidence has unsupported or missing fields" $label -}}{{- end -}}
+      {{- $url := partial "events/validate-source-url.html" (dict "value" $evidence.url "nullable" false "where" (printf "%s.evidence.url" $label)) -}}
+      {{- $time := partial "events/validate-source-time.html" (dict "value" $evidence.observedAt "nullable" false "where" (printf "%s.evidence.observedAt" $label)) -}}
+      {{- if or (ne (printf "%T" $evidence.excerpt) "string") (not (strings.TrimSpace $evidence.excerpt)) -}}{{- errorf "%s evidence excerpt must be nonempty text" $label -}}{{- end -}}
+    {{- end -}}
+  {{- else -}}
+    {{- errorf "%s value must be true, false or null" $label -}}
+  {{- end -}}
+{{- end -}}
+{{- return $facts -}}

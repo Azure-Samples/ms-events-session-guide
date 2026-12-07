@@ -10,6 +10,8 @@
     "discover:events": "node scripts/automation/discover.mjs",
     "ingest:catalog": "node scripts/automation/ingest.mjs",
     "generate:guides": "node scripts/automation/generate.mjs",
+    "prepare:event": "node scripts/automation/prepare.mjs",
+    "preview:automation": "node scripts/automation/preview.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:pr": "npm test && npm run test:e2e:smoke",
     "test:e2e": "playwright test",

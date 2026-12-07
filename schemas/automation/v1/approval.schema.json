@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ms-events:automation:v1:approval",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "decision", "eventId", "catalogHash", "evidenceHash", "proposalHash", "evaluationHash", "taskHash", "approvedBy", "approvedAt"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "decision": { "const": "approved" },
+    "eventId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+    "catalogHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "evidenceHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "proposalHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "evaluationHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "taskHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "approvedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "allOf": [
+        { "pattern": "\\S" },
+        { "pattern": "^[^\\u0000-\\u001f\\u007f]+$" }
+      ]
+    },
+    "approvedAt": { "$ref": "urn:ms-events:automation:v1:common#/$defs/timestamp" }
+  }
+}

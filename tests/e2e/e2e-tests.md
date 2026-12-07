@@ -10,9 +10,9 @@ neither passing unit tests nor the browser subset certifies unimplemented
 variants or actual client imports. Do not push or deploy as part of local testing.
 
 For routine PRs run `npm ci`, `npx playwright install chromium`, then
-`npm run test:pr`: direct-code unit/model/build regressions followed by 13
-tagged Chromium UI journeys. The smoke config builds only the two-event site
-and writes `test-results/e2e-smoke*`, including a separate HTML report; use
+`npm run test:pr`: direct-code unit/model/build regressions followed by 14
+tagged Chromium UI journeys. The smoke config builds the two-event baseline
+and one enriched publication site, writing `test-results/e2e-smoke*`, including a separate HTML report; use
 `npm run test:e2e:smoke:report` to open it. Smoke uses the same actual tests as
 the full suite, not a second simplified implementation.
 

@@ -39,7 +39,7 @@ npm run test:pr
 | Command | Scope | When |
 | --- | --- | --- |
 | `npm test` | Direct-code unit/model regressions, workflow guards, and Hugo build checks; no browser processes. | Every PR; during development. |
-| `npm run test:e2e:smoke` | 13 tagged critical Chromium journeys: Save/reload/repeats, event isolation, guide/share/download, event registration, navigation, and recovery. | Every PR. |
+| `npm run test:e2e:smoke` | 14 tagged critical Chromium journeys: Save/reload/repeats, event isolation, guide/share/download, enriched event publication, event registration, navigation, and recovery. | Every PR. |
 | `npm run test:pr` | Both fast gates above. | Local fast pre-PR check. |
 | `npm run test:e2e:chromium` | Broader single-engine browser regression. | Relevant UI changes/debugging. |
 | `npm run test:e2e:full` | Full desktop/mobile Chromium, Firefox, and WebKit matrix (also `npm run test:e2e`). | Every PR; manual/pre-release. |

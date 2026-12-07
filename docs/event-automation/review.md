@@ -88,3 +88,24 @@ including complete production HTTP traversal and negative raw-resource checks.
 The combined existing PR gate passed 290 code/Hugo and 13 smoke cases. These
 results validate the implemented offline/legacy scopes, not unimplemented P5/P7/
 P8 behavior or unexecuted live model/source qualification.
+
+## Implementation reviews: P5 and lean browser evidence
+
+Initial P5 review identified three defects: missing preferredInstance in the UI
+test harness, numeric provenance adapter IDs accepted by Hugo but rejected by
+the browser, and fallback URLs accepted upstream but rejected by calendar output.
+Fixed each with regression coverage. Recovery also corrected URL validation
+accidentally inserted into the metadata date loop and the preview workflow's
+checksum asset name.
+
+Final independent review identified one further defect: approved summaries with
+leading/trailing whitespace failed Hugo snapshot equality after metadata trimming.
+Reproduced in an actual generated build; automation-v1 now preserves the exact
+approved summary while legacy trimming remains unchanged. Reviewer confirmed the
+fix and regression, with no remaining findings in the reviewed scope.
+
+Browser optimization retains all five projects and failure diagnostics, builds
+enriched fixtures once per run, removes successful restart profiles, and narrows
+hosted evidence uploads. The full 710-case matrix passed; the PR gate passed
+323 Node/Hugo cases plus 14 smoke journeys. See execution.md for sizes, commands
+and unexecuted live-release/client-import gates.

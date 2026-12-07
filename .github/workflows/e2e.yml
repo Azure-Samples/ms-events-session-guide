@@ -77,6 +77,11 @@ jobs:
           name: e2e-full-${{ matrix.project }}-${{ github.run_id }}
           path: |
             playwright-report/
-            test-results/
+            test-results/e2e/
+            test-results/e2e-results.json
+            test-results/e2e-coverage.json
+            test-results/e2e-build.json
+            test-results/e2e-*-manifest.json
+            test-results/e2e-publication.json
           retention-days: 7
           if-no-files-found: error

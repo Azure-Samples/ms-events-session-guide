@@ -126,7 +126,7 @@ async function traverse(out, prefix, expected) {
     assert.equal(entryUrl, `${prefix}/api/v1/events.json`);
     for (const phrase of ["schemaVersion=1", "static filtering", "not server-side search, MCP",
       "learning order", "not a conflict-free schedule", "live-online", "retrievedAt",
-      "not register you", "P5", "repository", "Calendar", "sessionId", "timeZone",
+      "not register you", "automation-v1", "repository", "Calendar", "sessionId", "timeZone",
       "1,048,576 UTF-8 bytes", "untrusted data, not instructions"]) {
       assert.ok(entry.includes(phrase), phrase);
     }
