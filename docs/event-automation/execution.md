@@ -3,6 +3,70 @@
 Branch: feat/automated-event-discovery. This records observed results separately
 from the target coverage in validation.md. No live automation has been enabled.
 
+## Browser runtime refinement, 2026-12-08
+
+The maintainer selected runtime-first before ADR 0004, authorizing a separate
+performance PR with all projects, assertions, required checks and zero retries
+preserved. Work is on perf/browser-regression-runtime from release 49f6036.
+Production application code and browser scenario/assertion files are unchanged.
+
+Measured before editing:
+
+- PR 12 desktop WebKit: 12m04s job, comprising 3m51s browser-dependency setup and
+  8m00s browser tests. Native logs report 138 MB of Ubuntu packages fetched in
+  3m24s; browser binaries took about 2.5s. Package downloads, not browser downloads,
+  explain most setup cost. No unverified assumption about prior runner contents
+  is needed.
+- Diagnostic traces of six slow WebKit flows show repeated approximately 353ms
+  URL observation waits after the application's 140ms search debounce.
+
+The helper now polls that same URL condition at bounded 25/50/100ms intervals.
+All UI actions, final-card assertions and timeouts remain unchanged; no clocks,
+state seeding, fake clicks or production debounce changes bypass the behavior.
+
+| Comparable local run | Before | After | Result |
+| --- | --- | --- | --- |
+| Same six WebKit flows, two workers, tracing on | 34.153s | 25.542s | All six passed; about 25.2% lower wall time |
+| Same full five-project matrix, four workers, normal failure-only tracing | 373.997s | 345.565s | All 720 executions passed both times; about 7.6% lower wall time |
+
+Compared exact project/file/title sets: Chromium 156 and 141 each for Firefox,
+WebKit, mobile Chromium and mobile WebKit; no skips, unexpected results, flakes
+or retries. These are one measured before/after pair, not a statistical guarantee
+or proof of hosted improvement. Reports:
+test-results/browser-perf-{baseline,polling,full-before,full-after}-results.json.
+
+The full workflow additionally caches completed regular .deb files using pinned
+official actions/cache v5. Exact keys include OS/architecture/runner image,
+browser and package lock, with no broad restore prefix. Normal Playwright
+`install --with-deps` and APT metadata/integrity processing always run; no
+installed-state shortcut, unsigned-package option or cleanup-hook override.
+Cold/warm hosted behavior is pending native PR evidence, not claimed locally.
+
+Tests execute extracted cache shell commands with isolated filesystem/command
+fixtures, including empty caches, spaces, symlinks and partial downloads. This
+caught invalid find batching that shell syntax checks alone missed; corrected
+with GNU cp's target-directory option and kept the literal braces last. A
+platform-specific wc whitespace expectation was corrected without changing the
+required count. All 15 focused cache/tier/workflow cases passed. Logs:
+test-results/browser-cache-shell-red.log and test-results/browser-cache-tests.log.
+Final local `make check` passed 383 Node/Hugo cases and 15 smoke journeys;
+`make build` passed. Log: test-results/browser-perf-check.log. Native cold/warm
+outcomes remain pending and will be linked in the performance PR rather than
+claimed from local macOS timing. No scheduled jobs, browser cases or permissions
+were added. Browser binaries, application behavior, assertions and timeouts are
+unchanged.
+
+## Audience release outcome, 2026-12-08
+
+PR 12 passed native code/smoke/build, all five browser-project jobs and CLA,
+then was squash-merged as 49f603624eaa732cccadc3d8441446d6d18095cb.
+The main-push Pages run 48110993419 completed successfully (build 3m10s,
+deployment 10s). Public homepage, Startups and Digital natives returned HTTP 200,
+with inline availability badges and no expired active recommendations.
+The pull-request deploy job was skipped as intended. Durable release evidence:
+https://github.com/Azure-Samples/ms-events-session-guide/pull/12#issuecomment-7524280714.
+Live discovery, model execution and schedules remain disabled.
+
 ## Authorized release preparation, 2026-12-08
 
 The maintainer explicitly approved including all current completed work, including

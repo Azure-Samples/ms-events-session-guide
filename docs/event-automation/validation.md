@@ -22,6 +22,13 @@ ical.js. Add tests alongside the responsible implementation, not a second runner
 
 ## Test levels and limits
 
+Browser runtime PERF-001..004 uses the same matrix, assertions, guards and zero
+retries. Compare selected before/after runs with identical tracing and worker
+settings, then the full matrix. Native setup and browser execution are separate
+measurements; a faster local subset is not evidence of faster hosted end-to-end
+CI. Do not remove scenarios or introduce state-seeding shortcuts to improve a
+benchmark while claiming unchanged UI coverage.
+
 Source-qualification SRC-001..006 cases validate the offline catalog, strict
 Microsoft-root/exact-host and redirect/evidence URL checks, publisher distinctions,
 same-edition multi-session policy, rejection of forged approval/readiness, stable

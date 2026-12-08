@@ -67,6 +67,20 @@ the P5 results above remain historical. Browser-owning Make targets are serializ
 uses two workers per hosted job. Keep existing zero retries, source budgets,
 failure-only traces/screenshots, and bounded artifact retention; see
 [validation](event-automation/validation.md#test-levels-and-limits).
+
+Full-browser jobs cache completed Ubuntu dependency downloads, keyed by runner
+OS/architecture/image version, browser and package lock. The cache is optional
+data, not installed system state: every run still executes Playwright's
+`install --with-deps`, refreshing package metadata and applying normal package
+validation. Browser binaries are not cached; measured downloads were only about
+2.5 seconds versus more than three minutes fetching Ubuntu packages.
+
+Cold-cache runs still pay download costs. Caches are immutable for an exact key;
+changed package indexes may require newer packages even on a hit, and a new runner
+image or lock file deliberately misses. Desktop/mobile jobs share the browser key.
+Record actual cache hits, completed-package counts and install time rather than
+assuming a warm result. A planned rerun of an already-passing job may measure a
+warm cache; it is not permission to hide failures or change zero test retries.
 Do not delete all of `test-results/`: it may contain user deliverables/worktrees.
 
 ## Automation stages

@@ -63,8 +63,41 @@ jobs:
         if: matrix.project == 'chromium' && github.event_name == 'workflow_dispatch'
         run: npm test
 
+      - name: Prepare Playwright APT download cache
+        id: apt-cache
+        shell: bash
+        run: |
+          if [[ -z "${ImageVersion:-}" ]]; then
+            echo "::error::Runner ImageVersion is required for the APT cache key"
+            exit 1
+          fi
+          echo "image-version=$ImageVersion" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/playwright-apt"
+          # Playwright uses apt-get, not apt; preserve all existing APT hooks and validation.
+          printf '%s\n' 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99-playwright-keep-downloads
+
+      - name: Cache completed Playwright APT downloads
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/playwright-apt
+          key: playwright-apt-${{ runner.os }}-${{ runner.arch }}-${{ steps.apt-cache.outputs.image-version }}-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Seed completed Playwright APT downloads
+        shell: bash
+        run: |
+          sudo mkdir -p /var/cache/apt/archives
+          find "$RUNNER_TEMP/playwright-apt" -maxdepth 1 -type f -name '*.deb' -exec sudo cp -t /var/cache/apt/archives/ -- {} +
+
       - name: Install the selected browser engine
         run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Collect completed Playwright APT downloads
+        shell: bash
+        run: |
+          find /var/cache/apt/archives -maxdepth 1 -type f -name '*.deb' -exec cp -t "$RUNNER_TEMP/playwright-apt/" -- {} +
+          printf 'Completed APT downloads: '
+          find "$RUNNER_TEMP/playwright-apt" -maxdepth 1 -type f -name '*.deb' -print0 | tr -cd '\000' | wc -c
+          du -sh -- "$RUNNER_TEMP/playwright-apt"
 
       - name: Run full desktop and mobile browser regression
         id: browsers
