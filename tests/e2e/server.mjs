@@ -5,6 +5,7 @@ import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { resolve, relative, extname, sep } from "node:path";
 import { prepareExtendedFixtures } from "./extended-fixtures.mjs";
 import { LONG_PREFIX } from "./site-paths.mjs";
+import { buildBrowserPublicationSites } from "../helpers/automation-publication.mjs";
 
 const tier = process.env.E2E_TIER || "full";
 if (!["smoke", "full"].includes(tier)) throw new Error(`Unknown E2E tier: ${tier}`);
@@ -30,6 +31,8 @@ for (const prefix of sitePrefixes) {
     "--cleanDestinationDir", "--quiet",
   ], { env, stdio: "inherit" });
 }
+const publicationSites = await buildBrowserPublicationSites(root, tier);
+await writeFile(`test-results/${artifactPrefix}-publication.json`, JSON.stringify(publicationSites));
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 async function fileHashes(directory) {
   const files = [];
@@ -42,6 +45,8 @@ async function fileHashes(directory) {
 }
 const siteFiles = await fileHashes(root);
 const testSources = await fileHashes(resolve("tests/e2e"));
+testSources.push(...await fileHashes(resolve("tests/helpers")),
+  ...await fileHashes(resolve("tests/fixtures/automation/publication")));
 for (const path of ["playwright.config.mjs", "playwright.smoke.config.mjs", "package.json", "package-lock.json", "hugo.toml", "tests/fixtures/hugo.toml"]) {
   testSources.push({ path, sha256: hash(await readFile(path)) });
 }
@@ -50,6 +55,7 @@ await writeFile(`test-results/${artifactPrefix}-source-manifest.json`, JSON.stri
 await writeFile(`test-results/${artifactPrefix}-build.json`, JSON.stringify({
   tier,
   sitePrefixes,
+  publicationPrefixes: Object.values(publicationSites).map((site) => site.prefix),
   commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
   trackedDiffSha256: hash(execFileSync("git", ["diff", "HEAD"])),
   fixtureSha256: hash(Buffer.concat(await Promise.all(

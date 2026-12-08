@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ms-events:automation:v2:guides",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "eventId", "catalogHash", "evidenceHash", "audienceHash", "assessmentHash", "taskHash", "rubricVersion", "promptVersion", "model", "coveredSessionIds", "guides"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "eventId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+    "catalogHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "evidenceHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "audienceHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "assessmentHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "taskHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "rubricVersion": { "$ref": "urn:ms-events:automation:v1:common#/$defs/version" },
+    "promptVersion": { "$ref": "urn:ms-events:automation:v1:common#/$defs/version" },
+    "model": { "$ref": "urn:ms-events:automation:v2:assessment#/$defs/model" },
+    "coveredSessionIds": { "type": "array", "minItems": 1, "maxItems": 20000, "uniqueItems": true, "items": { "$ref": "urn:ms-events:automation:v1:common#/$defs/id" } },
+    "guides": {
+      "type": "array", "maxItems": 20,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "audienceId", "name", "fit", "outcome", "planning", "steps"],
+        "properties": {
+          "id": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+          "audienceId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+          "name": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+          "fit": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+          "outcome": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+          "planning": { "enum": ["learning-sequence", "itinerary"] },
+          "steps": {
+            "type": "array", "minItems": 1, "maxItems": 20,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["sessionId", "occurrenceId", "stage", "why", "takeaway"],
+              "properties": {
+                "sessionId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/id" },
+                "occurrenceId": { "anyOf": [{ "$ref": "urn:ms-events:automation:v1:common#/$defs/id" }, { "type": "null" }] },
+                "stage": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+                "why": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+                "takeaway": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

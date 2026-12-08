@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "assessedOn": "2026-12-07",
+  "ownershipRoots": ["microsoft.com"],
+  "eventPolicy": {
+    "purpose": "session-recommendations",
+    "minimumDistinctSessions": 2,
+    "singleSessionEvents": "exclude-by-default",
+    "requireSameEventEdition": true,
+    "requireUsableCatalog": true,
+    "organizerReview": "per-event"
+  },
+  "sources": [
+    {
+      "id": "microsoft-events",
+      "name": "Microsoft events",
+      "priority": 1,
+      "entryUrl": "https://www.microsoft.com/en-us/events",
+      "destinationUrl": "https://www.microsoft.com/en-us/events",
+      "redirects": [],
+      "reviewedHosts": ["www.microsoft.com"],
+      "scope": "discovery-hub",
+      "publisherContext": "microsoft-site",
+      "status": "needs-adapter",
+      "accessReview": "pending",
+      "evidence": [
+        {"url": "https://www.microsoft.com/en-us/events", "observation": "Public Microsoft event hub with an explicit canonical URL. Inspected JSON-LD describes a WebPage, not supported Event records. Its cards are different events, not sessions of one edition."}
+      ],
+      "blockers": ["Qualify a bounded event-listing adapter and coverage.", "Review access/reuse and verify a usable multi-session catalog for each selected event."]
+    },
+    {
+      "id": "microsoft-build",
+      "name": "Microsoft Build",
+      "priority": 2,
+      "entryUrl": "https://build.microsoft.com/en-US/home",
+      "destinationUrl": "https://build.microsoft.com/en-US/home",
+      "redirects": [],
+      "reviewedHosts": ["build.microsoft.com"],
+      "scope": "event-family",
+      "publisherContext": "microsoft-site",
+      "status": "needs-adapter",
+      "accessReview": "pending",
+      "evidence": [
+        {"url": "https://build.microsoft.com/en-US/home", "observation": "A bounded 990495-byte raw response advertises Build 2027, June 9-10 in San Francisco, while embedded application date strings refer to 2026. No supported Event JSON-LD was detected by the probe."},
+        {"url": "https://build.microsoft.com/robots.txt", "observation": "Allows the general user agent and advertises the public sitemap; this is not content-reuse permission."},
+        {"url": "https://build.microsoft.com/sitemap.xml", "observation": "Displayed sitemap includes session/archive/navigation URLs. Display was truncated; no full count or future-edition catalog completeness was established."}
+      ],
+      "blockers": ["Define explicit edition identity and fail on conflicting date/configuration evidence.", "Verify the selected edition's distinct session records and complete catalog.", "Qualify adapter, coverage and access/reuse before activation."]
+    },
+    {
+      "id": "microsoft-ignite",
+      "name": "Microsoft Ignite",
+      "priority": 3,
+      "entryUrl": "https://ignite.microsoft.com/en-US/home",
+      "destinationUrl": "https://ignite.microsoft.com/en-US/home",
+      "redirects": [],
+      "reviewedHosts": ["ignite.microsoft.com"],
+      "scope": "event-family",
+      "publisherContext": "microsoft-site",
+      "status": "needs-verification",
+      "accessReview": "pending",
+      "evidence": [
+        {"url": "https://ignite.microsoft.com/robots.txt", "observation": "Allows the general user agent and advertises the public sitemap."},
+        {"url": "https://ignite.microsoft.com/sitemap.xml", "observation": "Displayed sitemap includes session/archive/navigation URLs, not a verified upcoming-edition catalog. A separate raw homepage probe exceeded its 1 MiB research limit and stopped."}
+      ],
+      "blockers": ["Verify future edition dates and identity without reusing past/on-demand settings.", "Establish bounded extraction, complete session coverage and access/reuse."]
+    },
+    {
+      "id": "emea-frontier-transformation",
+      "name": "EMEA Frontier Transformation upcoming events",
+      "priority": 4,
+      "entryUrl": "https://www.microsoft.com/EN/EMEA/FrontierTransformation/upcoming-events/",
+      "destinationUrl": "https://www.microsoft.com/EN/EMEA/FrontierTransformation/upcoming-events/",
+      "redirects": [],
+      "reviewedHosts": ["www.microsoft.com"],
+      "scope": "discovery-hub",
+      "publisherContext": "microsoft-site",
+      "status": "needs-verification",
+      "accessReview": "pending",
+      "evidence": [
+        {"url": "https://www.microsoft.com/EN/EMEA/FrontierTransformation/upcoming-events/", "observation": "Public text and HTML identify Microsoft Corporation and a hub of unrelated offerings. Inspected excerpts did not verify one coherent multi-session event or complete extraction interface."}
+      ],
+      "blockers": ["Separate event editions from recurring programs, training days and single-session masterclasses.", "Verify dates directly on event pages; indexed date leads are not confirmed.", "Qualify adapter, coverage, robots and access/reuse."]
+    },
+    {
+      "id": "microsoft-partner-events",
+      "name": "Microsoft partner events",
+      "priority": 5,
+      "entryUrl": "https://microsoftpartners.microsoft.com/abs/Events/",
+      "destinationUrl": "https://microsoftpartners.microsoft.com/abs/Events/",
+      "redirects": [],
+      "reviewedHosts": ["microsoftpartners.microsoft.com"],
+      "scope": "discovery-hub",
+      "publisherContext": "microsoft-site",
+      "status": "needs-verification",
+      "accessReview": "pending",
+      "evidence": [
+        {"url": "https://microsoftpartners.microsoft.com/abs/Events/", "observation": "Public partner portal describes a list of events across products/practices. HTML includes Power Pages, search and pagination indicators. Indexed summit/conference leads are mixed with series, tours and on-demand offerings."}
+      ],
+      "blockers": ["Verify each event organizer, technical fit and distinct same-edition sessions; multiple hub cards are not one agenda.", "Verify linked agenda access and dates directly, not just search-index snippets.", "Qualify listing adapter, complete coverage and access/reuse."]
+    },
+    {
+      "id": "fabric-community-events",
+      "name": "Microsoft Fabric community events",
+      "priority": 6,
+      "entryUrl": "https://community.fabric.microsoft.com/category/events/events/community",
+      "destinationUrl": null,
+      "redirects": [],
+      "reviewedHosts": ["community.fabric.microsoft.com"],
+      "scope": "community-hub",
+      "publisherContext": "community-content",
+      "status": "access-blocked",
+      "accessReview": "blocked",
+      "evidence": [
+        {"url": "https://community.fabric.microsoft.com/category/events/events/community", "observation": "Initial text returned an upcoming-events title; a subsequent raw request returned HTTP 403. No retry or bypass was attempted. Canonical, redirect and extraction behavior remain unverified."},
+        {"url": "https://community.fabric.microsoft.com/kb/fbc_user_group_playbook/how-to-set-up-and-manage-your-user-group-on-the-fabric-community/3240646", "observation": "Search-index evidence for official community guidance says user-group leaders can create events and use external registration links; the guidance document itself was not directly fetched."}
+      ],
+      "blockers": ["Resolve supported permitted access without circumventing the observed 403.", "Microsoft hosting is not Microsoft event organization or endorsement; verify per-event publisher/organizer.", "Verify multi-session edition/catalog, dates, coverage and access/reuse."]
+    },
+    {
+      "id": "azure-events",
+      "name": "Azure events",
+      "priority": 7,
+      "entryUrl": "https://azure.microsoft.com/en-us/resources/events/",
+      "destinationUrl": "https://azure.microsoft.com/en-us/resources/events/",
+      "redirects": [],
+      "reviewedHosts": ["azure.microsoft.com"],
+      "scope": "discovery-hub",
+      "publisherContext": "microsoft-site",
+      "status": "needs-verification",
+      "accessReview": "pending",
+      "evidence": [
+        {"url": "https://azure.microsoft.com/en-us/resources/events/", "observation": "Public hub targets developers and IT professionals building/managing cloud applications. No complete feed, directly dated upcoming edition or multi-session catalog was established in the bounded review."}
+      ],
+      "blockers": ["Verify event-level dates and multi-session catalogs rather than counting hub offerings.", "Qualify extraction, completeness, robots and access/reuse."]
+    },
+    {
+      "id": "microsoft-reactor",
+      "name": "Microsoft Reactor",
+      "priority": 8,
+      "entryUrl": "https://developer.microsoft.com/en-us/reactor/",
+      "destinationUrl": "https://developer.microsoft.com/en-us/reactor/",
+      "redirects": [],
+      "reviewedHosts": ["developer.microsoft.com", "www.microsoft.com"],
+      "scope": "discovery-hub",
+      "publisherContext": "microsoft-site",
+      "status": "needs-adapter",
+      "accessReview": "pending",
+      "evidence": [
+        {"url": "https://developer.microsoft.com/en-us/reactor/events/27781/", "observation": "Follow-up live research directly verified December 15, 2026, 15:00-18:30 UTC, Tel Aviv, plus six distinct talks in one .NET Conf IL 2026 agenda with several descriptions. Listed in person, Hebrew. This passes the structural multi-session screen, not complete normalized catalog, organizer/reuse or guide-quality acceptance. No supported Event JSON-LD was observed."},
+        {"url": "https://developer.microsoft.com/robots.txt", "observation": "Advertises the Reactor sitemap index; no observed exclusion matched the inspected event path."},
+        {"url": "https://developer.microsoft.com/reactor/sitemap-index/", "observation": "Public locale-specific paged sitemap index. Display was truncated; full counts and coverage are unverified."},
+        {"url": "https://www.microsoft.com/en-ca/legal/terms-of-use", "observation": "Localized destination of the footer's linked Microsoft terms in this research environment. Includes personal/noncommercial and copying/redistribution restrictions; no blanket reuse permission is inferred."}
+      ],
+      "blockers": ["Filter single-session offerings by default and distinguish a real conference agenda from a series or event directory.", "Build and qualify sitemap/detail extraction, locale deduplication and complete coverage.", "Complete access/reuse review; robots allowance is not permission."]
+    },
+    {
+      "id": "microsoft-frontier-tour",
+      "name": "Microsoft AI / Frontier Tour",
+      "priority": 9,
+      "entryUrl": "https://aitour.microsoft.com/",
+      "destinationUrl": "https://frontiertour.microsoft.com/flow/microsoft/tour/globallanding",
+      "redirects": ["https://frontiertour.microsoft.com/flow/microsoft/tour/globallanding"],
+      "reviewedHosts": ["aitour.microsoft.com", "frontiertour.microsoft.com"],
+      "scope": "discovery-hub",
+      "publisherContext": "microsoft-site",
+      "status": "needs-verification",
+      "accessReview": "pending",
+      "evidence": [
+        {"url": "https://aitour.microsoft.com/", "observation": "Observed permanent redirect to the distinct Frontier Tour host. Destination dates, edition identities and session catalogs were not directly verified."}
+      ],
+      "blockers": ["Verify destination content and each location/edition as an event, not the entire tour as one agenda.", "Qualify date/session extraction, completeness, redirect policy and access/reuse."]
+    },
+    {
+      "id": "microsoft-training-days",
+      "name": "Microsoft Virtual Training Days",
+      "priority": 10,
+      "entryUrl": "https://www.microsoft.com/en-us/trainingdays",
+      "destinationUrl": "https://events.microsoft.com/mvtd",
+      "redirects": ["https://www.microsoft.com/en-ca/sites/microsoft-training-days/", "https://events.microsoft.com/en-us/mvtd", "https://events.microsoft.com/mvtd"],
+      "reviewedHosts": ["www.microsoft.com", "events.microsoft.com"],
+      "scope": "discovery-hub",
+      "publisherContext": "microsoft-site",
+      "status": "needs-verification",
+      "accessReview": "pending",
+      "evidence": [
+        {"url": "https://www.microsoft.com/en-us/trainingdays", "observation": "Observed official-host redirect chain ending at events.microsoft.com/mvtd. Final content, dates and session relationships were not fetched within the research budget."}
+      ],
+      "blockers": ["Verify distinct selectable sessions within each event; repeated deliveries/training slots are not automatically a session catalog.", "Qualify destination access, interface, coverage and reuse."]
+    },
+    {
+      "id": "microsoft-learn-shows",
+      "name": "Microsoft Learn events / shows",
+      "priority": 11,
+      "entryUrl": "https://learn.microsoft.com/events/",
+      "destinationUrl": "https://learn.microsoft.com/en-us/shows",
+      "redirects": ["https://learn.microsoft.com/en-us/events/", "https://learn.microsoft.com/en-us/shows"],
+      "reviewedHosts": ["learn.microsoft.com"],
+      "scope": "archive",
+      "publisherContext": "microsoft-site",
+      "status": "archive-only",
+      "accessReview": "pending",
+      "evidence": [
+        {"url": "https://learn.microsoft.com/events/", "observation": "Observed redirect to Learn Shows. Indexed description covers on-demand videos, past events and recurring series, not verified upcoming conference editions."}
+      ],
+      "blockers": ["Do not use archive/series records as proof of upcoming multi-session events.", "Any recording enrichment or archive adapter needs separate event/catalog and access qualification."]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 // Copyright (c) Microsoft Corporation. Licensed under the MIT license.
+import { validateOfficialURL } from "./session-facts.js";
 
 export const LEGACY_EVENT_ID = "ignite-2026";
 export const LEGACY_EVENT = Object.freeze({
@@ -59,20 +60,15 @@ export function validateEvent(event) {
     throw new Error("Event dates must be valid and in chronological order.");
   }
   validateTimeZone(event.timeZone);
-  for (const [field, label] of [["catalogUrl", "catalog"], ["registrationUrl", "registration"]]) {
-    if (field === "registrationUrl" && event[field] === undefined) continue;
+  for (const [field, label] of [
+    ["catalogUrl", "catalog"], ["registrationUrl", "registration"], ["officialUrl", "official"],
+  ]) {
+    if (field !== "catalogUrl" && event[field] === undefined) continue;
     const value = event[field];
-    if (typeof value !== "string" || !value.startsWith("https://") || /[\s\x00-\x20\x7f\\]/.test(value)) {
-      throw new Error(`Event ${label} URL must be an absolute HTTPS URL without credentials or whitespace.`);
-    }
-    let official;
     try {
-      official = new URL(value);
+      validateOfficialURL(value);
     } catch (cause) {
-      throw new Error(`Event ${label} URL must be an absolute HTTPS URL.`, { cause });
-    }
-    if (official.protocol !== "https:" || official.username || official.password) {
-      throw new Error(`Event ${label} URL must be an absolute HTTPS URL without credentials.`);
+      throw new Error(`Event ${label} URL must be an absolute HTTPS URL without credentials, whitespace, or controls.`, { cause });
     }
   }
   if (typeof event.url !== "string" || !event.url.startsWith("/") || event.url.startsWith("//") ||
@@ -84,5 +80,6 @@ export function validateEvent(event) {
     endDate: event.endDate, timeZone: event.timeZone, catalogUrl: event.catalogUrl,
     url: event.url, catalogVersion: event.catalogVersion,
     ...(event.registrationUrl === undefined ? {} : { registrationUrl: event.registrationUrl }),
+    ...(event.officialUrl === undefined ? {} : { officialUrl: event.officialUrl }),
   });
 }

@@ -1,0 +1,11 @@
+{{- $valid := false -}}
+{{- $value := .value -}}
+{{- if and .nullable (eq $value nil) -}}
+  {{- $valid = true -}}
+{{- else if and (eq (printf "%T" $value) "string") (findRE `^[1-9]\d{3}-\d{2}-\d{2}T\d{2}:\d{2}:[0-5]\d(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$` $value 1) -}}
+  {{- with try (time.AsTime $value) -}}
+    {{- if not .Err -}}{{- $valid = true -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $valid -}}{{- errorf "%s must be an ISO timestamp with an offset%s" .where (cond .nullable " or null" "") -}}{{- end -}}
+{{- return $value -}}

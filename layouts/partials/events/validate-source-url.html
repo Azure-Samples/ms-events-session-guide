@@ -1,0 +1,11 @@
+{{- $valid := false -}}
+{{- $value := .value -}}
+{{- if and .nullable (eq $value nil) -}}
+  {{- $valid = true -}}
+{{- else if and (eq (printf "%T" $value) "string") (strings.HasPrefix $value "https://") (not (findRE `[\s\p{Z}\x00-\x20\x7f-\x9f\x{FEFF}\\<>"]` $value 1)) (not (strings.Contains $value "`")) (not (findRE `(?i)%([01][0-9a-f]|7f)` $value 1)) -}}
+  {{- with try (urls.Parse $value) -}}
+    {{- if and (not .Err) (eq .Value.Scheme "https") .Value.Host (not .Value.User) -}}{{- $valid = true -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $valid -}}{{- errorf "%s must be an absolute HTTPS URL without credentials or whitespace" .where -}}{{- end -}}
+{{- return $value -}}

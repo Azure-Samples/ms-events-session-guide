@@ -22,10 +22,16 @@
 {{- end -}}
 
 {{- $normalized := partial (printf "events/format-%s.html" $meta.catalogFormat) (dict "source" (index $read "catalog.json") "where" (printf "%s/catalog.json" $where)) -}}
+{{- if eq $meta.catalogFormat "automation-v1" -}}
+  {{- range $field := slice "id" "name" "summary" "startDate" "endDate" "timeZone" "catalogUrl" "registrationUrl" "officialUrl" -}}
+    {{- if ne (index $normalized.sourceEvent $field) (index $meta $field) -}}{{- errorf "%s: snapshot event.%s must match event front matter" $where $field -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- $codes := partial "events/instances.html" (dict "instances" $normalized.instances "where" (printf "%s/catalog.json" $where)) -}}
-{{- $guide := partial "events/guides.html" (dict "guides" (index $read "guides.json") "codes" $codes "where" (printf "%s/guides.json" $where)) -}}
+{{- $guide := partial "events/guides.html" (dict "guides" (index $read "guides.json") "codes" $codes "instances" $normalized.instances "requireRegistered" (eq $meta.catalogFormat "automation-v1") "where" (printf "%s/guides.json" $where)) -}}
 
 {{- $content := dict "instances" $normalized.instances "guide" $guide "updated" $normalized.updated -}}
+{{- with $normalized.provenance -}}{{- $content = merge $content (dict "provenance" .) -}}{{- end -}}
 {{- $catalogVersion := substr (jsonify $content | sha256) 0 16 -}}
 {{- $event := dict
   "id" $meta.id
@@ -41,7 +47,11 @@
 {{- with $meta.registrationUrl -}}
   {{- $event = merge $event (dict "registrationUrl" .) -}}
 {{- end -}}
+{{- with $meta.officialUrl -}}{{- $event = merge $event (dict "officialUrl" .) -}}{{- end -}}
+{{- range $field := slice "countryCode" "city" "venue" "languages" "eventGroupId" "eventGroupName" -}}
+  {{- with index $meta $field -}}{{- $event = merge $event (dict $field .) -}}{{- end -}}
+{{- end -}}
 {{- $payload := merge $content (dict "event" $event) -}}
 {{- $resource := resources.FromString (printf "data/events/%s/catalog.json" $meta.id) (jsonify $payload) | fingerprint "sha256" -}}
 {{- $manifestEntry := merge $event (dict "catalogAssetUrl" $resource.RelPermalink "keywords" $meta.keywords) -}}
-{{- return dict "event" $event "meta" $meta "manifestEntry" $manifestEntry "resource" $resource "guide" $guide -}}
+{{- return dict "event" $event "meta" $meta "manifestEntry" $manifestEntry "resource" $resource "guide" $guide "provenance" $normalized.provenance -}}

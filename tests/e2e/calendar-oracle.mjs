@@ -72,15 +72,19 @@ export function assertCalendar(bytes, expected, { event = EVENTS.C, name, forbid
     const component = actual[index];
     const entry = new ICAL.Event(component);
     expect(entry.summary).toBe(`${fact.code}: ${fact.title}`);
-    expect(entry.location).toBe(fact.location);
+    expect(entry.location).toBe(fact.location || 'Location not listed');
     expect(entry.startDate.zone.tzid).toBe('UTC');
     expect(entry.endDate.zone.tzid).toBe('UTC');
     expect(entry.startDate.toJSDate().toISOString()).toBe(new Date(fact.start).toISOString());
     expect(entry.endDate.toJSDate().toISOString()).toBe(new Date(fact.end).toISOString());
     expect(entry.endDate.toUnixTime() - entry.startDate.toUnixTime()).toBeGreaterThan(0);
     expect(entry.description).toBe(
-      `${fact.description}\nSpeakers: ${fact.speakers}\nVerify times and attendance in the official ${event.name} catalog: ${event.catalogUrl}. Saving is not a reservation.`,
+      `${fact.description}\nSpeakers: ${fact.speakers}\n${fact.officialUrl ? `Official session: ${fact.officialUrl}` : `Official catalog fallback: ${event.catalogUrl}`}\nVerify times and attendance in the official ${event.name} catalog: ${event.catalogUrl}. Saving is not a reservation.\n15-minute reminder requested; calendar client settings may override it. This download is a snapshot, not a live subscription; reimport may update or duplicate entries depending on your calendar app.`,
     );
+    expect(component.getFirstPropertyValue('url')).toBe(fact.officialUrl || event.catalogUrl);
+    const alarm = component.getFirstSubcomponent('valarm');
+    expect(alarm.getFirstPropertyValue('action')).toBe('DISPLAY');
+    expect(alarm.getFirstPropertyValue('trigger').toSeconds()).toBe(-900);
     for (const privateText of ['E2E_NOTE_NOT_FOR_CALENDAR_42', ...forbidden]) {
       expect(entry.description).not.toContain(privateText);
     }

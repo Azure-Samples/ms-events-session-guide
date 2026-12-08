@@ -6,9 +6,49 @@ The application is a static Hugo site. Event bundles supply metadata, session ca
 
 ## Architecture
 
-The directory loads a small event manifest, not every session catalog. Each event has its own static page at `/events/EVENT_ID/`, normalized catalog, audiences, and paths. Past events remain available. Audience labels and path counts come from event content, not hardcoded JavaScript.
+The directory loads a small event manifest, not every session catalog. Each event has its own static page at `/events/EVENT_ID/`, normalized catalog, audiences, and paths. Past events remain available. Global audience definitions live in `data/audiences.json`; event-local paths reference audience IDs. Legacy event-local audience definitions remain supported.
 
 Drafts and agendas are isolated by event and browser origin. Shared guides are validated snapshots carried in URLs; the site stores no guide database. Session text and personal notes are rendered as text, never executable HTML.
+
+### Audience navigation and lifecycle, 2026-12-08
+
+Use **audience**, not segment, for new public copy and domain concepts. The
+homepage keeps direct event navigation and adds audience entry points, initially
+Startups (/startups/) and Digital natives (/digital-natives/). An audience/event
+view shows that audience's reviewed recommendations over the same canonical
+event/session data; it does not duplicate catalogs or replace existing event URLs.
+
+Audience landing pages focus on upcoming/current attendance recommendations.
+Build-time selection and browser-time aging remove expired recommendations from
+active listings while preserving ended guides, event links, shares and agendas.
+Distinguish past events in event navigation; do not use them to fill an empty
+upcoming audience list. Reuse shared navigation-card/action components. Historical
+serialized segment fields, audience IDs and approval hashes are not renamed by
+the migration. Functional UX-004/005 own the acceptance requirements.
+
+Audience pages are generated HTML resources using the same event renderer and
+fingerprinted catalog as neutral event pages. The browser scopes curated paths,
+not the underlying session catalog or event-local agenda. A pinned occurrenceId
+on a guide step is honored in the guide, saved agenda and calendar download;
+legacy unpinned steps retain the preferred noncanceled occurrence behavior.
+No-JavaScript listing status reflects the build instant; browser aging rechecks
+at boundaries and on page resume. Global audience rubric changes invalidate
+prepared v2 registry bindings rather than silently republishing stale guides.
+
+Audience landing copy is visitor-facing: "Upcoming and ongoing events" and
+"Events and sessions recommended for you." Do not put build timestamps,
+JavaScript implementation details or review-process terminology in the page
+introduction. Registration reminders belong beside save/export/registration
+actions, not as the audience listing's purpose statement.
+
+Homepage audience cards show a count of distinct events with remaining
+recommendations, including ongoing events, or "No upcoming events." Count events
+once regardless of guides, sessions or repeats; use the same build/browser
+lifecycle as audience listings and recheck on time boundaries and page resume.
+Empty audience cards remain navigable. Neutral event pages still expose all
+audience recommendations; audience/event views scope those same mappings.
+The availability badge shares the audience title's header row, aligned to the
+right; long titles may wrap without forcing the badge onto a separate row.
 
 ## End-to-end testing
 
@@ -28,6 +68,76 @@ remain blocked pending authorized client access.
 The site uses the transparent phoenix illustration and icon mark from the supplied `DevEx-CoE-Brand.pptx`. Only those two artwork files are included in `assets/images/devex/`; the source presentation, meeting backgrounds, and videos are not published. Hugo generates responsive, fingerprinted WebP images and a cropped 32px PNG phoenix favicon. Shared brand/hero partials and `assets/css/devex.css` apply a compact inline masthead, faceted cards, and local Segoe UI/Cascadia Code font stacks while preserving the existing light/dark theme colors. The DevEx name sits beside "Microsoft Events Guide" in smaller text; no brand tagline is shown. No external fonts or animated assets are loaded.
 
 The event switcher uses native disclosure behavior. Clicking or moving keyboard focus outside closes it; Escape closes it and restores focus to "Switch event." Event links keep their normal navigation behavior.
+
+## UI component contract
+
+This contract applies to human- and agent-authored UI changes. Extend an approved
+component before introducing a new visual treatment; a shared color palette alone
+does not make a component consistent. Preserve the approved interface unless a
+design change is explicitly intended.
+
+### Sources of truth
+
+| Layer | Responsibility |
+|---|---|
+| `layouts/partials/theme.html` | Existing Clawpilot `--cp-*` colors and light/dark selection. Never duplicate the palette or add hardcoded component colors. |
+| `assets/css/components.css` | Shared `--ui-*` typography, spacing, shape and control-size tokens; card and action primitives, including their common states. |
+| `assets/css/main.css` | Component composition, page layout, responsive variants and feature-specific behavior. Do not redeclare primitive surfaces, borders or default action styles here. |
+| `assets/css/devex.css` | Brand artwork, masthead and hero composition. Reuse component tokens instead of overriding primitive appearance. |
+| Existing Hugo partials | Reusable semantic markup, including event identity, registration, brand and document head. Reuse these rather than copying markup. |
+
+### Approved primitives and variants
+
+| Component | Contract |
+|---|---|
+| `.ui-card` | The default standalone content panel: theme surface, 1px border, 24px padding, faceted `4px 16px 16px 16px` corners. Provide a real heading and concise supporting copy. |
+| `.journey-entry`, `.event-card` | Existing navigation-card aliases of the shared card. Stronger borders and accent hover/focus states signal navigation. Their own layout and responsive padding are intentional variants. |
+| `.event-registration-notice` | An informational `.ui-card`, not an alert. Keep heading/copy separate from the official-site action; stack the action at small widths. The reminder remains visible text, not only an accessible description. |
+| `.button`, `.button-primary` | Neutral secondary and accent primary actions. Default controls are at least 44px high with 10px corners and 13px/600 text. Reuse disabled, hover and keyboard-focus behavior. |
+| `.icon-button`, `.text-link` | Existing circular icon controls and lightweight text actions. Icon-only controls require accessible names; decorative icons are hidden from assistive technology. |
+| `.eyebrow` | A short uppercase label: shared monospace stack, 10px/600 type and existing tracking. It supplements a heading; it does not replace one. |
+| `.notice`, `.error-notice`, `.loading-notice`, `.toast` | Contextual status, errors, loading and transient feedback. Do not use an alert strip as a substitute for standalone content or hide essential guidance in a toast. |
+
+The spacing foundation is 4px, with shared 8/12/16/20/24/32px steps. Preserve
+existing optical adjustments and documented variants rather than normalizing
+unrelated screens. Body/action fonts use the shared Segoe UI stack; labels use
+the shared Cascadia Code/Consolas stack. No external fonts or new accent colors.
+Section titles, navigation-card titles and compact card headings have different
+roles; do not flatten them into one size. The registration card's compact heading
+is 22px/600 with 14px supporting copy and an 11px destination caption.
+
+### Interaction and responsive requirements
+
+Use links for navigation and buttons for actions. External registration links
+open with `noopener noreferrer` and explain the new tab. Keep visible guidance,
+accessible names and descriptions consistent; registration is never implied by
+local agenda changes.
+
+Keyboard focus must remain visible. Native disclosures, Escape/outside dismissal,
+disabled states and real error feedback must survive styling changes. Existing
+40px event-bar/icon controls and smaller in-card utility controls are scoped
+variants, not permission to shrink a new primary action.
+
+At 320px, content and controls must fit without horizontal overflow or clipped
+text. At desktop widths, preserve the initial guide-card visibility and compact
+event header. Sticky regions must not cover anchor targets; honor reduced motion,
+both themes, no-JavaScript fallbacks and agenda print behavior.
+
+### Appearance guardrails and review
+
+`tests/ui-components.test.mjs` guards stylesheet ownership, bundle order, token
+usage and discoverability of this contract. The existing Chromium presentation
+cases enforce approved computed colors, typography, corners, padding and action
+sizes in both themes across six widths. They retain four representative
+desktop/mobile registration-card captures for review without multiplying the
+full browser matrix.
+
+These are style contracts and review captures, not cross-platform pixel
+baselines. Intentional design changes require review of the affected themes,
+sizes and interaction states before updating expectations; do not blindly accept
+new screenshots or change expected styles merely to make a failure disappear.
+Use `npm test` for structural guards and
+`npx playwright test tests/e2e/presentation.spec.mjs` for appearance coverage.
 
 ## Event links
 
@@ -67,7 +177,7 @@ for an event, reserving a session seat, and saving an agenda are separate action
 
 Scheduled sessions and entire built-in, custom, or shared guides export as standard `.ics` downloads. Repeated sessions require a specific occurrence. Import requires the calendar client's confirmation; the app does not silently write to calendars.
 
-Events include their session code, title, description, speakers, room, and absolute UTC start/end times; your calendar displays them in its own time zone. Built-in paths use each session's earliest listed occurrence. Custom and shared guides use their exact saved occurrence snapshots, not potentially changed current listings. Personal attendance notes are not included in calendar events.
+Events include their session code, title, description, speakers, room, and absolute UTC start/end times; your calendar displays them in its own time zone. Built-in paths honor an explicit reviewed occurrence choice; legacy unpinned paths prefer a noncanceled occurrence. Custom and shared guides use their exact saved occurrence snapshots, not potentially changed current listings. Personal attendance notes are not included in calendar events.
 
 Sessions without a valid start and end time are explicitly excluded; import buttons are disabled if none can be exported. Overlapping sessions are retained and flagged, not silently dropped. These are personal calendar entries—not official meeting invitations, seat reservations, or a live calendar subscription. Re-export if session facts change, and check the official catalog before attending.
 

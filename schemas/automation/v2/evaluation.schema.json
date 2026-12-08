@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ms-events:automation:v2:evaluation",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "eventId", "catalogHash", "evidenceHash", "audienceHash", "assessmentHash", "proposalHash", "taskHash", "rubricVersion", "promptVersion", "model", "config", "audienceRegistry", "assessment", "guides"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "eventId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+    "catalogHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "evidenceHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "audienceHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "assessmentHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "proposalHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "taskHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "rubricVersion": { "$ref": "urn:ms-events:automation:v1:common#/$defs/version" },
+    "promptVersion": { "$ref": "urn:ms-events:automation:v1:common#/$defs/version" },
+    "model": { "$ref": "urn:ms-events:automation:v2:assessment#/$defs/model" },
+    "config": { "type": "object" },
+    "audienceRegistry": { "type": "object" },
+    "assessment": { "$ref": "urn:ms-events:automation:v2:assessment" },
+    "guides": {
+      "type": "array", "maxItems": 20,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["guideId", "coverage", "scores", "critique", "findings", "revisions", "attendanceNote", "sequenceNote"],
+        "properties": {
+          "guideId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+          "critique": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+          "attendanceNote": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+          "sequenceNote": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+          "scores": {
+            "type": "object", "additionalProperties": false,
+            "required": ["grounding", "audienceFit", "technicalSpecificity", "coverage", "redundancy", "usefulness"],
+            "properties": {
+              "grounding": { "$ref": "#/$defs/score" },
+              "audienceFit": { "$ref": "#/$defs/score" },
+              "technicalSpecificity": { "$ref": "#/$defs/score" },
+              "coverage": { "$ref": "#/$defs/score" },
+              "redundancy": { "$ref": "#/$defs/score" },
+              "usefulness": { "$ref": "#/$defs/score" }
+            }
+          },
+          "coverage": {
+            "type": "array", "minItems": 1, "maxItems": 20000,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["sessionId", "decision", "reason", "supportingUrls"],
+              "properties": {
+                "sessionId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/id" },
+                "decision": { "enum": ["selected", "not-selected"] },
+                "reason": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+                "supportingUrls": { "$ref": "urn:ms-events:automation:v2:assessment#/$defs/urls" }
+              }
+            }
+          },
+          "findings": {
+            "type": "array", "maxItems": 100,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["criterion", "detail", "resolution"],
+              "properties": {
+                "criterion": { "enum": ["grounding", "audienceFit", "technicalSpecificity", "coverage", "redundancy", "usefulness"] },
+                "detail": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+                "resolution": { "anyOf": [{ "$ref": "urn:ms-events:automation:v1:common#/$defs/text" }, { "type": "null" }] }
+              }
+            }
+          },
+          "revisions": {
+            "type": "array", "minItems": 1, "maxItems": 4,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["round", "proposalHash", "critique", "changes"],
+              "properties": {
+                "round": { "type": "integer", "minimum": 0, "maximum": 3 },
+                "proposalHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+                "critique": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+                "changes": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "score": {
+      "type": "object", "additionalProperties": false, "required": ["score", "explanation"],
+      "properties": {
+        "score": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "explanation": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" }
+      }
+    }
+  }
+}

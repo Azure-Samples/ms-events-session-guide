@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "eventId": "builders-2027",
+  "instances": [
+    {
+      "id": "occurrence-2",
+      "sessionId": "session-2",
+      "code": "DEV202",
+      "title": "Operate an evolving platform",
+      "description": "Evaluate release trade-offs and operational evidence.",
+      "speakers": "Synthetic Speaker Two",
+      "type": "Breakout",
+      "level": "Intermediate",
+      "topics": ["Operations"],
+      "delivery": [],
+      "audiences": ["Developers"],
+      "viewing": [],
+      "start": null,
+      "end": null,
+      "duration": 0,
+      "location": "",
+      "officialUrl": "https://example.microsoft.com/builders/sessions/session-2",
+      "status": "unscheduled",
+      "attendance": {
+        "onsite": { "value": null, "evidence": null },
+        "liveOnline": { "value": true, "evidence": {
+          "url": "https://example.microsoft.com/builders/sessions/session-2",
+          "observedAt": "2026-12-04T18:00:00Z",
+          "excerpt": "This synthetic session will be livestreamed."
+        } },
+        "recording": { "value": false, "evidence": {
+          "url": "https://example.microsoft.com/builders/sessions/session-2",
+          "observedAt": "2026-12-04T18:00:00Z",
+          "excerpt": "No recording will be available for this synthetic session."
+        } }
+      }
+    }
+  ],
+  "total": 2,
+  "next": null,
+  "sourceUpdatedAt": "2026-12-01T10:00:00Z"
+}

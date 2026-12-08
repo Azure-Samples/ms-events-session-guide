@@ -1,0 +1,22 @@
+{{- /* Select the same canonical recommendations as recommendedOccurrences in audiences.js. */ -}}
+{{- $catalog := .catalog -}}
+{{- $payload := transform.Unmarshal $catalog.resource.Content -}}
+{{- $selected := newScratch -}}
+{{- range .paths -}}
+  {{- range .steps -}}
+    {{- $step := . -}}
+    {{- range $payload.instances -}}
+      {{- if and (eq .code $step.code) (or (not (isset $step "occurrenceId")) (eq .id $step.occurrenceId)) -}}
+        {{- if and .start .end (not (in (slice "canceled" "unscheduled" "unknown") .status)) -}}
+          {{- $start := time.AsTime .start -}}{{- $end := time.AsTime .end -}}
+          {{- if gt $end.UnixMilli $start.UnixMilli -}}
+            {{- $selected.Set .id (dict "id" .id "start" .start "end" .end) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $instances := slice -}}
+{{- range $selected.Values -}}{{- $instances = $instances | append . -}}{{- end -}}
+{{- return $instances -}}

@@ -10,9 +10,9 @@ neither passing unit tests nor the browser subset certifies unimplemented
 variants or actual client imports. Do not push or deploy as part of local testing.
 
 For routine PRs run `npm ci`, `npx playwright install chromium`, then
-`npm run test:pr`: direct-code unit/model/build regressions followed by 13
-tagged Chromium UI journeys. The smoke config builds only the two-event site
-and writes `test-results/e2e-smoke*`, including a separate HTML report; use
+`npm run test:pr`: direct-code unit/model/build regressions followed by 14
+tagged Chromium UI journeys. The smoke config builds the two-event baseline
+and one enriched publication site, writing `test-results/e2e-smoke*`, including a separate HTML report; use
 `npm run test:e2e:smoke:report` to open it. Smoke uses the same actual tests as
 the full suite, not a second simplified implementation.
 
@@ -55,7 +55,7 @@ UI wiring, persistence, independent recipients and actual downloaded artifacts.
 | `share-errors.spec.mjs` | 033 denied clipboard; 040 malformed/semantic/expansion errors; 041 unavailable compression/decompression; 042-043 gated native stream races. |
 | `clipboard.spec.mjs` | 033 native allowed clipboard round-trip and 077 copied public view links on desktop Chromium only. |
 | `timezones.spec.mjs` | 057: nine browser/app zone combinations and independent UTC calendar parsing. |
-| `presentation.spec.mjs` | 085: six widths in both themes on desktop Chromium. |
+| `presentation.spec.mjs` | 085: six widths in both themes on desktop Chromium; shared card/action typography, palette, corners, padding, control sizes, keyboard focus and four review captures. |
 | `extended.spec.mjs` | 017 conflicts/boundaries, 026 twenty-step limit, 027 input boundaries, 058 repeated/conflicting UID exports, 060 browser-only Unicode calendar round trip, 076 pagination/repeat grouping. Generated fixture manifests and hashes live under `test-results/e2e-extended/`. |
 | `compatibility.spec.mjs` | 019 actual browser-profile restart, 079 real-content Ignite legacy routes/v1/migration; 084 real keyboard-only journey on desktop Chromium. |
 | `share-limits.spec.mjs` | 041 high-entropy token limit with recovery, plus full-URL limit on an actually served long-baseURL build. |
@@ -977,6 +977,15 @@ shared guide, and agenda, including at 200% zoom.
 the phoenix favicon loads, the removed tagline is absent, no horizontal overflow
 or overlap hides controls, and Save/export/share remain operable. Theme changes
 preserve the current event/view and supported navigation links.
+
+The automated Chromium cases also enforce the approved component contracts in
+`component-contract.mjs`: directory/journey/registration surfaces and corners,
+role-specific typography, responsive padding, primary/secondary control sizes,
+theme colors and keyboard-focus treatment. Four registration-card captures
+(390px and 1440px in both themes) are attached to the normal reports for review.
+They are not cross-platform pixel baselines; intentional style changes require
+review before changing expected values. See the canonical
+[UI component contract](../../docs/design.md#ui-component-contract).
 
 ### E2E-086 [P1] Repeated exports and slow operations remain usable
 **Given** G and an independently saved agenda.

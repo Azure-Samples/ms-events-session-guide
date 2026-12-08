@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "eventId": "builders-2027",
+  "catalogHash": "9954324e380aee44bd5638d1b78e1e74d0feb413200b92f66eae18e5570ba6d4",
+  "evidenceHash": "860c71ac1973a8c1feb8a1b9dbff172da2f7a42d9088c76026ddf8056d088f28",
+  "proposalHash": "7ba30efdf432b607d26d885c6727cbce5d8222ef687621652e3be9115619f313",
+  "taskHash": "e2faf728a643ab74e24ebe1f39ccd8ea75bac254b1112f6fe129f725a47b0b01",
+  "rubricVersion": "1.0.0",
+  "promptVersion": "1.0.0",
+  "model": {
+    "provider": "github-copilot",
+    "id": "synthetic-manually-authored-not-qualified",
+    "configHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "config": {
+    "modelId": "synthetic-manually-authored-not-qualified",
+    "modelConfigHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "rubricVersion": "1.0.0",
+    "promptVersion": "1.0.0",
+    "maxCharsPerChunk": 5000,
+    "maxChunks": 10,
+    "maxTotalChars": 100000,
+    "maxRevisions": 3
+  },
+  "segments": [
+    {
+      "segment": "startup",
+      "coverage": [
+        {
+          "sessionId": "session-1",
+          "decision": "selected",
+          "reason": "Manual validator example: failure-scenario reasoning supports the stated outcome.",
+          "supportingUrls": ["https://example.microsoft.com/builders/sessions/session-1"]
+        }
+      ],
+      "scores": {
+        "grounding": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."},
+        "segmentFit": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."},
+        "technicalSpecificity": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."},
+        "coverage": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."},
+        "redundancy": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."},
+        "usefulness": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."}
+      },
+      "critique": "This fixture is manually authored solely to test validation; it does not demonstrate model quality.",
+      "attendanceNote": "Online labels do not establish live attendance; attendance remains unknown.",
+      "sequenceNote": "Single-step learning sequence, not a timed itinerary; no repeated occurrences or internal overlaps.",
+      "findings": [],
+      "revisions": [
+        {"round": 0, "proposalHash": "7ba30efdf432b607d26d885c6727cbce5d8222ef687621652e3be9115619f313", "critique": "Manual structural example only.", "changes": "Initial manually authored validator fixture."}
+      ]
+    },
+    {
+      "segment": "digital-native",
+      "coverage": [
+        {
+          "sessionId": "session-1",
+          "decision": "selected",
+          "reason": "Manual validator example: platform architecture reviews can use failure scenarios.",
+          "supportingUrls": ["https://example.microsoft.com/builders/sessions/session-1"]
+        }
+      ],
+      "scores": {
+        "grounding": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."},
+        "segmentFit": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."},
+        "technicalSpecificity": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."},
+        "coverage": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."},
+        "redundancy": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."},
+        "usefulness": {"score": 2, "explanation": "Manual structural test declaration, not verified quality."}
+      },
+      "critique": "This fixture is manually authored solely to test validation; it does not demonstrate model quality.",
+      "attendanceNote": "Online labels do not establish live attendance; attendance remains unknown.",
+      "sequenceNote": "Single-step learning sequence, not a timed itinerary; no repeated occurrences or internal overlaps.",
+      "findings": [],
+      "revisions": [
+        {"round": 0, "proposalHash": "7ba30efdf432b607d26d885c6727cbce5d8222ef687621652e3be9115619f313", "critique": "Manual structural example only.", "changes": "Initial manually authored validator fixture."}
+      ]
+    }
+  ]
+}

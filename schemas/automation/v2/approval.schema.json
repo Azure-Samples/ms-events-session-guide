@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ms-events:automation:v2:approval",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "decision", "eventId", "catalogHash", "evidenceHash", "audienceHash", "assessmentHash", "proposalHash", "evaluationHash", "taskHash", "approvedBy", "approvedAt"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "decision": { "const": "approved" },
+    "eventId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+    "catalogHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "evidenceHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "audienceHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "assessmentHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "proposalHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "evaluationHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "taskHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "approvedBy": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+    "approvedAt": { "$ref": "urn:ms-events:automation:v1:common#/$defs/timestamp" }
+  }
+}

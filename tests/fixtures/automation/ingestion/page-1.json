@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "eventId": "builders-2027",
+  "instances": [
+    {
+      "id": "occurrence-1",
+      "sessionId": "session-1",
+      "code": "DEV101",
+      "title": "Design a reliable product",
+      "description": "Use failure scenarios to reason about product architecture.",
+      "speakers": "Synthetic Speaker",
+      "type": "Breakout",
+      "level": "Advanced",
+      "topics": ["Architecture"],
+      "delivery": ["Online"],
+      "audiences": [],
+      "viewing": [],
+      "start": "2027-03-14T01:30:00-08:00",
+      "end": "2027-03-14T03:30:00-07:00",
+      "duration": 60,
+      "location": "",
+      "officialUrl": "https://example.microsoft.com/builders/sessions/session-1",
+      "status": "scheduled",
+      "attendance": {
+        "onsite": { "value": null, "evidence": null },
+        "liveOnline": { "value": null, "evidence": null },
+        "recording": { "value": null, "evidence": null }
+      }
+    }
+  ],
+  "total": 2,
+  "next": "https://example.microsoft.com/builders/sessions?page=2",
+  "sourceUpdatedAt": "2026-12-01T10:00:00Z"
+}

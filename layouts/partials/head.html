@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="{{ .description }}">
 <title>{{ .title }}</title>
-{{ $styles := slice (resources.Get "css/main.css") (resources.Get "css/devex.css") | resources.Concat "css/site.css" | minify | fingerprint "sha256" -}}
+{{ $styles := slice (resources.Get "css/components.css") (resources.Get "css/main.css") (resources.Get "css/devex.css") | resources.Concat "css/site.css" | minify | fingerprint "sha256" -}}
 <link rel="stylesheet" href="{{ $styles.RelPermalink }}" integrity="{{ $styles.Data.Integrity }}">
 {{ range .preload -}}
 <link rel="preload" href="{{ . }}" as="fetch" crossorigin>

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ms-events:automation:v1:event",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "name", "summary", "startDate", "endDate", "timeZone", "officialUrl", "catalogUrl", "registrationUrl"],
+  "properties": {
+    "id": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+    "name": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+    "summary": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+    "startDate": { "$ref": "urn:ms-events:automation:v1:common#/$defs/date" },
+    "endDate": { "$ref": "urn:ms-events:automation:v1:common#/$defs/date" },
+    "timeZone": { "$ref": "urn:ms-events:automation:v1:common#/$defs/timeZone" },
+    "officialUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/url" },
+    "catalogUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/url" },
+    "registrationUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableUrl" }
+  }
+}

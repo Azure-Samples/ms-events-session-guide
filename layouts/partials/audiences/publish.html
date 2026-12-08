@@ -1,0 +1,24 @@
+{{- /* Resource-generated HTML follows the existing static agent API pattern. */ -}}
+{{- $now := now -}}
+{{- $entriesByAudience := newScratch -}}
+{{- range partialCached "audiences/registry.html" "registry" -}}
+  {{- $audience := . -}}{{- $entries := slice -}}
+  {{- range partialCached "events/published.html" "published" -}}
+    {{- $page := . -}}
+    {{- $catalog := partialCached "catalog.html" $page $page.File.ContentBaseName -}}
+    {{- $paths := where $catalog.guide.paths "audience" $audience.id -}}
+    {{- if $paths -}}
+      {{- $url := printf "%s/%s/" $audience.slug $catalog.event.id | relURL -}}
+      {{- $occurrences := partial "audiences/occurrences.html" (dict "catalog" $catalog "paths" $paths) -}}
+      {{- $entries = $entries | append (dict "event" $catalog.meta "url" $url "occurrences" $occurrences "status" (partial "audiences/status.html" (dict "occurrences" $occurrences "now" $now))) -}}
+      {{- $html := partial "events/page.html" (dict "page" $page "audience" $audience "now" $now) -}}
+      {{- $resource := resources.FromString (printf "%s/%s/index.html" $audience.slug $catalog.event.id) $html -}}
+      {{- $published := $resource.RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $entriesByAudience.Set $audience.id $entries -}}
+  {{- $html := partial "audiences/list.html" (dict "audience" $audience "entries" $entries "now" $now) -}}
+  {{- $resource := resources.FromString (printf "%s/index.html" $audience.slug) $html -}}
+  {{- $published := $resource.RelPermalink -}}
+{{- end -}}
+{{- return $entriesByAudience.Values -}}

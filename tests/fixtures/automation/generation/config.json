@@ -1,0 +1,10 @@
+{
+  "modelId": "synthetic-manually-authored-not-qualified",
+  "modelConfigHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "rubricVersion": "1.0.0",
+  "promptVersion": "1.0.0",
+  "maxCharsPerChunk": 5000,
+  "maxChunks": 10,
+  "maxTotalChars": 100000,
+  "maxRevisions": 3
+}

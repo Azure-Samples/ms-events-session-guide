@@ -71,7 +71,14 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-smoke-${{ github.run_id }}
-          path: test-results/e2e-smoke*
+          path: |
+            test-results/e2e-smoke/
+            test-results/e2e-smoke-report/
+            test-results/e2e-smoke-results.json
+            test-results/e2e-smoke-coverage.json
+            test-results/e2e-smoke-build.json
+            test-results/e2e-smoke-*-manifest.json
+            test-results/e2e-smoke-publication.json
           retention-days: 7
           if-no-files-found: error
 

@@ -98,7 +98,9 @@ test("a filtered repeat stays the shared calendar occurrence after the live cata
   assert.equal(exported[0].endDate.toJSDate().toISOString(), "2026-03-08T18:45:00.000Z");
   assert.equal(exported[0].summary, "AGT101: Agents, APIs; café 🚀");
   assert.equal(exported[0].location, "West, room 3");
-  assert.equal(exported[0].description, "Compare A+B.\nBuild, measure; repeat.\nSpeakers: Zoë Example\nVerify times and attendance in the official Builders 2026 catalog: https://example.test/builders/catalog. Saving is not a reservation.");
+  assert.equal(exported[0].description, "Compare A+B.\nBuild, measure; repeat.\nSpeakers: Zoë Example\nOfficial catalog fallback: https://example.test/builders/catalog\nVerify times and attendance in the official Builders 2026 catalog: https://example.test/builders/catalog. Saving is not a reservation.\n15-minute reminder requested; calendar client settings may override it. This download is a snapshot, not a live subscription; reimport may update or duplicate entries depending on your calendar app.");
+  assert.equal(exported[0].component.getFirstPropertyValue("url"), "https://example.test/builders/catalog");
+  assert.equal(exported[0].component.getFirstSubcomponent("valarm").getFirstPropertyValue("trigger").toSeconds(), -900);
 });
 
 test("removed occurrences disappear from a restored agenda but remain exportable from a shared snapshot", async () => {

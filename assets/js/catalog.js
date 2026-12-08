@@ -1,3 +1,5 @@
+import { validateOfficialURL, validateProvenance, validateSessionFacts } from "./session-facts.js";
+
 export const FILTER_DEFAULTS = Object.freeze({
   q: "", topic: "", type: "", level: "", delivery: "", day: "", path: "", sort: "recommended",
 });
@@ -6,6 +8,11 @@ export function isScheduled(instance) {
   return Number.isFinite(Date.parse(instance.start)) &&
     Number.isFinite(Date.parse(instance.end)) &&
     Date.parse(instance.end) > Date.parse(instance.start);
+}
+
+export function preferredInstance(instances) {
+  if (!Array.isArray(instances) || !instances.length) throw new Error("A session needs at least one occurrence.");
+  return instances.find((instance) => instance.status !== "canceled") || instances[0];
 }
 
 export function compareInstances(a, b) {
@@ -20,6 +27,7 @@ export function createCatalog(payload) {
     throw new Error("The generated catalog has an unexpected shape. Rebuild the Hugo site.");
   }
   const event = payload.event === undefined ? LEGACY_EVENT : validateEvent(payload.event);
+  const provenance = Object.hasOwn(payload, "provenance") ? validateProvenance(payload.provenance) : undefined;
   if (payload.event !== undefined && !payload.guide.paths.some((path) =>
     Array.isArray(path?.steps) && path.steps.length)) {
     throw new Error("The generated catalog must contain a nonempty curated guide.");
@@ -41,7 +49,7 @@ export function createCatalog(payload) {
   const byId = new Map();
   const byCode = new Map();
   const instanceById = new Map();
-  for (const instance of payload.instances) {
+  for (let instance of payload.instances) {
     if (!instance || typeof instance !== "object" ||
         ["id", "sessionId", "code", "title"].some((key) => typeof instance[key] !== "string" || !instance[key]) ||
         ["description", "speakers", "type", "level", "start", "end", "location"]
@@ -54,6 +62,8 @@ export function createCatalog(payload) {
         instanceById.has(instance.id)) {
       throw new Error("The catalog contains an invalid or duplicate session instance.");
     }
+    const facts = validateSessionFacts(instance);
+    if (Object.hasOwn(facts, "status")) instance = { ...instance, ...facts };
     if ((byCode.has(instance.code) && byCode.get(instance.code).sessionId !== instance.sessionId) ||
         (byId.has(instance.sessionId) && byId.get(instance.sessionId).code !== instance.code)) {
       throw new Error("The catalog contains inconsistent or duplicate session codes.");
@@ -83,6 +93,10 @@ export function createCatalog(payload) {
       }
       const session = byCode.get(step.code);
       if (!session) throw new Error(`The ${path.name} path references a missing session: ${step.code}.`);
+      if (step.occurrenceId !== undefined && (typeof step.occurrenceId !== "string" ||
+          !session.instances.some(({ id }) => id === step.occurrenceId))) {
+        throw new Error(`The ${path.name} path references an invalid occurrence: ${step.occurrenceId}.`);
+      }
       session.recommendations.push({ path, step, index });
     });
   }
@@ -93,7 +107,8 @@ export function createCatalog(payload) {
       instance.code, instance.title, instance.description, instance.speakers, ...instance.topics,
     ]).join(" "));
   });
-  return { event, audiences, sessions, byId, byCode, instanceById, paths: payload.guide.paths, updated: payload.updated };
+  return { event, audiences, sessions, byId, byCode, instanceById, paths: payload.guide.paths, updated: payload.updated,
+    ...(provenance === undefined ? {} : { provenance }) };
 }
 
 export function normalizeSearch(value) {
@@ -252,12 +267,15 @@ function foldCalendarLine(line) {
 }
 
 export function calendarSessions(instances) {
-  return [...new Map(instances.filter(isScheduled).map((instance) => [instance.id, instance])).values()]
+  return [...new Map(instances.filter((instance) => isScheduled(instance) &&
+    instance.status !== "canceled" && instance.status !== "unscheduled").map((instance) => [instance.id, instance])).values()]
     .sort(compareInstances);
 }
 
 function calendarDescription(instance, event) {
-  return `${instance.description}\nSpeakers: ${instance.speakers || "Not listed"}\nVerify times and attendance in the official ${event.name} catalog: ${event.catalogUrl}. Saving is not a reservation.`;
+  const link = instance.officialUrl ? `Official session: ${instance.officialUrl}` :
+    `Official catalog fallback: ${event.catalogUrl}`;
+  return `${instance.description}\nSpeakers: ${instance.speakers || "Not listed"}\n${link}\nVerify times and attendance in the official ${event.name} catalog: ${event.catalogUrl}. Saving is not a reservation.\n15-minute reminder requested; calendar client settings may override it. This download is a snapshot, not a live subscription; reimport may update or duplicate entries depending on your calendar app.`;
 }
 
 export function calendarExport(instances, now = new Date(), name = "Ignite 2026 - My field guide", event = LEGACY_EVENT) {
@@ -267,6 +285,7 @@ export function calendarExport(instances, now = new Date(), name = "Ignite 2026 
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Microsoft//Events Guide//EN",
     "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${escapeCalendar(name)}`];
   for (const instance of calendarSessions(instances)) {
+    const officialUrl = validateOfficialURL(instance.officialUrl ?? event.catalogUrl);
     const uid = event.id === LEGACY_EVENT_ID ? `${instance.id}@ignite-field-guide` :
       `${event.id}:${instance.id}@ms-events-guide`;
     lines.push("BEGIN:VEVENT", `UID:${escapeCalendar(uid)}`,
@@ -274,7 +293,11 @@ export function calendarExport(instances, now = new Date(), name = "Ignite 2026 
       `DTEND:${timestamp(instance.end)}`,
       `SUMMARY:${escapeCalendar(`${instance.code}: ${instance.title}`)}`,
       `DESCRIPTION:${escapeCalendar(calendarDescription(instance, event))}`,
-      `LOCATION:${escapeCalendar(instance.location || "Location not listed")}`, "END:VEVENT");
+      `LOCATION:${escapeCalendar(instance.location || "Location not listed")}`,
+      `URL:${officialUrl}`,
+      "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY",
+      `DESCRIPTION:${escapeCalendar(`Reminder: ${instance.code}: ${instance.title}`)}`,
+      "END:VALARM", "END:VEVENT");
   }
   lines.push("END:VCALENDAR");
   return `${lines.map(foldCalendarLine).join("\r\n")}\r\n`;

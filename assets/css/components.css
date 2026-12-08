@@ -1,0 +1,33 @@
+/* Copyright (c) Microsoft Corporation. Licensed under the MIT license. */
+:root {
+  --ui-font-body: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+  --ui-font-mono: "Cascadia Code", Consolas, "Courier New", Courier, monospace;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-card-radius: 4px 16px 16px 16px;
+  --ui-control-radius: .625rem;
+  --ui-control-height: 44px;
+  --ui-control-compact-height: 40px;
+  --ui-type-control: 13px;
+  --ui-type-eyebrow: 10px;
+  --ui-weight-control: 600;
+}
+
+.ui-card, .journey-entry, .event-card, .event-registration-notice { padding: var(--ui-space-6); border: 1px solid var(--cp-border); border-radius: var(--ui-card-radius); background: var(--cp-surface); }
+.journey-entry, .event-card { border-color: var(--cp-border-strong); }
+.journey-entry:hover, .event-card:hover, .event-card:focus-within { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+.button { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: var(--ui-control-height); padding: var(--ui-space-3) var(--ui-space-5); border: 1px solid var(--cp-border); border-radius: var(--ui-control-radius); background: var(--cp-surface); color: var(--cp-text); font-size: var(--ui-type-control); line-height: 1.4; font-weight: var(--ui-weight-control); transition: background .15s, border-color .15s, transform .15s; }
+.button:hover:not(:disabled) { background: var(--cp-bg-elevated); border-color: var(--cp-border-strong); color: var(--cp-text); }
+.button-primary { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); }
+.button-primary:hover:not(:disabled) { background: var(--cp-accent-hover); color: var(--cp-accent-fg); border-color: var(--cp-accent-hover); }
+.icon-button { padding: 10px; background: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--cp-border); border-radius: 50%; min-width: var(--ui-control-compact-height); min-height: var(--ui-control-compact-height); }
+.icon-button:hover { background: var(--cp-accent-soft); color: var(--cp-accent); border-color: var(--cp-accent); }
+.text-link { padding: var(--ui-space-1) 0; display: inline-flex; align-items: center; gap: var(--ui-space-2); font-size: var(--ui-type-control); font-weight: var(--ui-weight-control); background: none; color: var(--cp-text); line-height: 1.6; text-align: left; }
+.text-link:hover { color: var(--cp-accent); }
+.text-link .icon { width: var(--ui-space-4); height: var(--ui-space-4); }
+.eyebrow { font: var(--ui-type-eyebrow)/1.6 var(--ui-font-mono); letter-spacing: 1.7px; font-weight: var(--ui-weight-control); text-transform: uppercase; color: var(--cp-text-muted); }

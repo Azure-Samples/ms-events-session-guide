@@ -1,3 +1,5 @@
+import { validateSessionFacts, validateTimestamp } from "./session-facts.js";
+
 export const GUIDE_LIMITS = Object.freeze({
   steps: 20, title: 100, summary: 600, note: 600, url: 7500,
 });
@@ -7,7 +9,6 @@ const MAX_COMPRESSED_BYTES = Math.floor((GUIDE_LIMITS.url - 2) * 3 / 4);
 const MAX_LABELS = 50;
 const TOO_LONG = "This guide link is too long to share. Shorten notes or use fewer sessions.";
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
-const TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(?:Z|[+-](\d{2}):(\d{2}))$/;
 
 function plainObject(value, label) {
   if (value === null || typeof value !== "object" || Array.isArray(value) ||
@@ -38,20 +39,7 @@ function labels(value, label) {
 }
 
 function timestamp(value, label) {
-  const result = text(value, label, 40);
-  if (result === "") return result;
-  const parts = TIMESTAMP.exec(result);
-  if (!parts) throw new Error(`${label} must be an ISO date and time with a time zone.`);
-  const [year, month, day, hour, minute, second, offsetHour, offsetMinute] =
-    parts.slice(1).map((part) => Number(part ?? 0));
-  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  if (year < 1 || month < 1 || month > 12 || day < 1 || day > days[month - 1] ||
-      hour > 23 || minute > 59 || second > 59 || offsetHour > 23 || offsetMinute > 59 ||
-      !Number.isFinite(Date.parse(result))) {
-    throw new Error(`${label} contains an invalid date or time.`);
-  }
-  return result;
+  return validateTimestamp(value, label, { empty: true });
 }
 
 export function snapshotSession(instance) {
@@ -81,6 +69,7 @@ export function snapshotSession(instance) {
     end,
     duration: instance.duration,
     location: text(instance.location, "Session location", 1000),
+    ...validateSessionFacts(instance),
   });
 }
 

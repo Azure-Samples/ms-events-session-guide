@@ -1,0 +1,45 @@
+{
+  "format": "session-feed-v1",
+  "total": 2,
+  "items": [
+    {
+      "sessionKey": "source-42",
+      "occurrenceKey": "showing-11",
+      "title": "Source title",
+      "abstract": "Source abstract",
+      "presenters": "Ada Example",
+      "sessionCode": "SRC42",
+      "tags": ["AI", "Architecture"],
+      "audienceLabels": ["Founders"],
+      "languageTag": "zh-Hans-SG",
+      "startsAt": "2027-03-14T09:00:00Z",
+      "endsAt": "2027-03-14T10:00:00Z",
+      "status": "scheduled",
+      "room": "Hall A",
+      "attendance": {
+        "onsite": { "value": null, "evidence": null },
+        "liveOnline": { "value": null, "evidence": null },
+        "recording": { "value": null, "evidence": null }
+      }
+    },
+    {
+      "sessionKey": "source-42",
+      "occurrenceKey": "showing-12",
+      "title": "Source title",
+      "abstract": "Source abstract",
+      "presenters": "Ada Example",
+      "sessionCode": "SRC42",
+      "tags": ["AI", "Architecture"],
+      "audienceLabels": ["Founders"],
+      "languageTag": "zh-Hans-SG",
+      "startsAt": null,
+      "endsAt": null,
+      "status": "unscheduled",
+      "attendance": {
+        "onsite": { "value": null, "evidence": null },
+        "liveOnline": { "value": null, "evidence": null },
+        "recording": { "value": null, "evidence": null }
+      }
+    }
+  ]
+}

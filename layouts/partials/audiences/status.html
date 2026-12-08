@@ -1,0 +1,11 @@
+{{- $status := "unknown" -}}{{- $future := false -}}{{- $ongoing := false -}}
+{{- $now := .now -}}
+{{- range .occurrences -}}
+  {{- $status = "ended" -}}
+  {{- if gt (time.AsTime .end).UnixMilli $now.UnixMilli -}}
+    {{- $future = true -}}
+    {{- if le (time.AsTime .start).UnixMilli $now.UnixMilli -}}{{- $ongoing = true -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $future -}}{{- $status = cond $ongoing "ongoing" "upcoming" -}}{{- end -}}
+{{- return $status -}}

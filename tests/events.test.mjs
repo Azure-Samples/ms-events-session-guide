@@ -419,10 +419,28 @@ async function files(dir, prefix = "") {
 }
 
 function assertNoRawResources(list) {
-  const leaked = list.filter((file) => /(^|\/)(catalog|guides)\.json$|\.md$/.test(file) ||
-    (file.endsWith(".json") && !/^data\/events\/([a-z0-9-]+\/catalog|manifest)\.[a-f0-9]{64}\.json$/.test(file)));
+  const agentResources = [
+    /^agents\.md$/,
+    /^api\/v1\/events\.json$/,
+    /^api\/v1\/events\/[a-z0-9]+(?:-[a-z0-9]+)*\/sessions-[1-9]\d*\.json$/,
+    /^api\/v1\/events\/[a-z0-9]+(?:-[a-z0-9]+)*\/sessions\/[a-f0-9]{64}\.json$/,
+    /^api\/v1\/events\/[a-z0-9]+(?:-[a-z0-9]+)*\/guides\.json$/,
+  ];
+  const leaked = list.filter((file) => !agentResources.some((pattern) => pattern.test(file)) &&
+    (/(^|\/)(catalog|guides)\.json$|\.md$/.test(file) ||
+      (file.endsWith(".json") && !/^data\/events\/([a-z0-9-]+\/catalog|manifest)\.[a-f0-9]{64}\.json$/.test(file))));
   assert.deepEqual(leaked, [], "raw event bundle resources must never be published");
 }
+
+test("intentional agent API paths do not weaken raw-source exclusion", () => {
+  assertNoRawResources(["agents.md", "api/v1/events.json", "api/v1/events/ignite-2026/sessions-1.json",
+    `api/v1/events/ignite-2026/sessions/${"a".repeat(64)}.json`, "api/v1/events/ignite-2026/guides.json"]);
+  for (const file of ["events/ignite-2026/catalog.json", "events/ignite-2026/guides.json",
+    "docs/design.md", "api/v1/events/ignite-2026/catalog.json", "api/v1/private.json",
+    "api/v1/events/ignite-2026/sessions-0.json", "api/v1/events/ignite-2026/sessions/raw.json"]) {
+    assert.throws(() => assertNoRawResources([file]), /raw event bundle/);
+  }
+});
 
 async function readJSON(dir, pattern) {
   const match = (await files(dir)).find((file) => pattern.test(file));

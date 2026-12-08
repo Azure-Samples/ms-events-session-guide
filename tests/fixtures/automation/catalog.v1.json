@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "event": {
+    "id": "builders-2027",
+    "name": "Example Microsoft builders event",
+    "summary": "Synthetic fixture for the automation contract; not a real announced event.",
+    "startDate": "2027-03-14",
+    "endDate": "2027-03-15",
+    "timeZone": "America/Los_Angeles",
+    "officialUrl": "https://example.microsoft.com/builders",
+    "catalogUrl": "https://example.microsoft.com/builders/sessions",
+    "registrationUrl": null
+  },
+  "provenance": {
+    "sourceUrl": "https://example.microsoft.com/builders/sessions",
+    "retrievedAt": "2026-12-04T18:00:00Z",
+    "sourceUpdatedAt": null,
+    "adapter": { "id": "fixture-catalog", "version": "1.0.0" },
+    "rawHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "instances": [
+    {
+      "id": "occurrence-1",
+      "sessionId": "session-1",
+      "code": "DEV101",
+      "title": "Design a reliable product",
+      "description": "Use failure scenarios to reason about product architecture.",
+      "speakers": "Example Speaker",
+      "type": "Breakout",
+      "level": "Advanced",
+      "topics": ["Architecture"],
+      "delivery": ["Online"],
+      "audiences": [],
+      "viewing": [],
+      "start": "2027-03-14T01:30:00-08:00",
+      "end": "2027-03-14T03:30:00-07:00",
+      "duration": 60,
+      "location": "",
+      "officialUrl": "https://example.microsoft.com/builders/sessions/session-1",
+      "status": "scheduled",
+      "attendance": {
+        "onsite": { "value": null, "evidence": null },
+        "liveOnline": { "value": null, "evidence": null },
+        "recording": { "value": null, "evidence": null }
+      }
+    }
+  ]
+}

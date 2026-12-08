@@ -1,0 +1,22 @@
+{{- $value := .value -}}
+{{- $where := .where -}}
+{{- if not (reflect.IsMap $value) -}}
+  {{- errorf "%s must be source provenance" $where -}}
+  {{- $value = dict -}}
+{{- end -}}
+{{- if ne (len $value) 5 -}}{{- errorf "%s must have exactly sourceUrl, retrievedAt, sourceUpdatedAt, adapter and rawHash" $where -}}{{- end -}}
+{{- range $field := slice "sourceUrl" "retrievedAt" "sourceUpdatedAt" "adapter" "rawHash" -}}
+  {{- if not (isset $value $field) -}}{{- errorf "%s.%s is required" $where $field -}}{{- end -}}
+{{- end -}}
+{{- $url := partial "events/validate-source-url.html" (dict "value" $value.sourceUrl "nullable" false "where" (printf "%s.sourceUrl" $where)) -}}
+{{- $retrieved := partial "events/validate-source-time.html" (dict "value" $value.retrievedAt "nullable" false "where" (printf "%s.retrievedAt" $where)) -}}
+{{- $updated := partial "events/validate-source-time.html" (dict "value" $value.sourceUpdatedAt "nullable" true "where" (printf "%s.sourceUpdatedAt" $where)) -}}
+{{- if or (ne (printf "%T" $value.rawHash) "string") (not (findRE `^[a-f0-9]{64}$` $value.rawHash 1)) -}}{{- errorf "%s.rawHash must be SHA-256" $where -}}{{- end -}}
+{{- if not (reflect.IsMap $value.adapter) -}}
+  {{- errorf "%s.adapter must have id and version" $where -}}
+{{- else -}}
+  {{- if or (ne (len $value.adapter) 2) (not (isset $value.adapter "id")) (not (isset $value.adapter "version")) -}}{{- errorf "%s.adapter must have exactly id and version" $where -}}{{- end -}}
+  {{- if or (ne (printf "%T" $value.adapter.id) "string") (gt (len $value.adapter.id) 80) (not (findRE `^[a-z0-9]+(-[a-z0-9]+)*$` $value.adapter.id 1)) -}}{{- errorf "%s.adapter.id must be a string slug of at most 80 characters" $where -}}{{- end -}}
+  {{- if or (ne (printf "%T" $value.adapter.version) "string") (gt (len $value.adapter.version) 80) (not (findRE `^\d+\.\d+\.\d+$` $value.adapter.version 1)) -}}{{- errorf "%s.adapter.version must be a version string of at most 80 characters" $where -}}{{- end -}}
+{{- end -}}
+{{- return $value -}}

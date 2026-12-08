@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ms-events:automation:v2:catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "event", "provenance", "sessions", "occurrences"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "event": { "$ref": "#/$defs/event" },
+    "provenance": { "$ref": "urn:ms-events:automation:v1:common#/$defs/provenance" },
+    "sessions": { "type": "array", "minItems": 1, "maxItems": 20000, "items": { "$ref": "#/$defs/session" } },
+    "occurrences": { "type": "array", "minItems": 1, "maxItems": 20000, "items": { "$ref": "#/$defs/occurrence" } },
+    "eventGroup": { "$ref": "#/$defs/eventGroup" }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "language": { "type": "string", "minLength": 2, "maxLength": 100, "format": "bcp47" },
+    "labels": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "type": "string", "maxLength": 200, "pattern": "\\S" } },
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "summary", "startDate", "endDate", "timeZone", "officialUrl", "catalogUrl", "registrationUrl"],
+      "properties": {
+        "id": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+        "name": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+        "summary": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+        "startDate": { "$ref": "urn:ms-events:automation:v1:common#/$defs/date" },
+        "endDate": { "$ref": "urn:ms-events:automation:v1:common#/$defs/date" },
+        "timeZone": { "$ref": "urn:ms-events:automation:v1:common#/$defs/timeZone" },
+        "officialUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/url" },
+        "catalogUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/url" },
+        "registrationUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableUrl" },
+        "countryCode": { "anyOf": [{ "type": "string", "pattern": "^[A-Z]{2}$" }, { "type": "null" }] },
+        "city": { "type": ["string", "null"], "maxLength": 1000 },
+        "venue": { "type": ["string", "null"], "maxLength": 1000 },
+        "languages": { "anyOf": [{ "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "$ref": "#/$defs/language" } }, { "type": "null" }] },
+        "eventGroupId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" }
+      }
+    },
+    "eventGroup": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "edition", "officialUrl"],
+      "properties": {
+        "id": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+        "name": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+        "edition": { "type": "string", "maxLength": 200, "pattern": "\\S" },
+        "officialUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/url" },
+        "type": { "type": "string", "maxLength": 200, "pattern": "\\S" }
+      }
+    },
+    "session": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$" },
+        "title": { "type": "string", "maxLength": 500, "pattern": "\\S" },
+        "description": { "type": "string", "maxLength": 8000 },
+        "speakers": { "type": "string", "maxLength": 2000 },
+        "type": { "type": "string", "maxLength": 200 },
+        "level": { "type": "string", "maxLength": 200 },
+        "topics": { "$ref": "#/$defs/labels" },
+        "delivery": { "$ref": "#/$defs/labels" },
+        "sourceAudiences": { "$ref": "#/$defs/labels" },
+        "viewing": { "$ref": "#/$defs/labels" },
+        "officialUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableUrl" },
+        "language": { "anyOf": [{ "$ref": "#/$defs/language" }, { "type": "null" }] }
+      }
+    },
+    "occurrence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "sessionId", "start", "end", "status", "attendance"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "sessionId": { "$ref": "#/$defs/id" },
+        "start": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableTimestamp" },
+        "end": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableTimestamp" },
+        "status": { "enum": ["scheduled", "unscheduled", "canceled", "unknown"] },
+        "attendance": { "$ref": "urn:ms-events:automation:v1:common#/$defs/attendance" },
+        "location": { "type": "string", "maxLength": 1000 }
+      }
+    }
+  }
+}
