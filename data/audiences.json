@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "audiences": [
+    {
+      "id": "startup",
+      "slug": "startups",
+      "label": "Startups",
+      "version": "1.0.0",
+      "rubric": "Short path to product/customer validation, small-team delivery, implementation feasibility, security basics, and cost-effective operations."
+    },
+    {
+      "id": "digital-native",
+      "slug": "digital-natives",
+      "label": "Digital natives",
+      "version": "1.0.0",
+      "rubric": "Product/platform engineering, reliability, performance, developer productivity, data architecture, and scaling established products."
+    }
+  ]
+}
