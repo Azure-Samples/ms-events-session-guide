@@ -3,6 +3,148 @@
 Branch: feat/automated-event-discovery. This records observed results separately
 from the target coverage in validation.md. No live automation has been enabled.
 
+## Authorized release preparation, 2026-12-08
+
+The maintainer explicitly approved including all current completed work, including
+the preserved shared-UI/factory/source-catalog changes, in a branch PR and merging
+only after native CI succeeds. The existing Pages deployment is authorized for
+that merge; this does not enable discovery/refresh schedules or model calls.
+Remote main's separate Source code footer-link change must be retained when
+integrating the branch. Native PR and deployment outcomes are not claimed here
+before execution. Next pending design decision is ADR 0004; schedule design
+acceptance and schedule activation remain separate approvals.
+
+## Inline audience availability, 2026-12-08
+
+Per maintainer feedback, the homepage availability badge now shares the audience
+title row and aligns right instead of adding a separate row above it. Reused the
+existing flex header/card/badge components; scoped rules keep the badge intact
+and allow long audience titles to wrap without overlap.
+
+The initial root/prefix structural regression failed as expected, then passed.
+Ten targeted Hugo/component cases and all 12 Chromium presentation cases passed
+across six widths (320-1440px) and both themes, including actual same-row,
+right-edge and no-overflow assertions. `make check` and `make build` passed.
+Logs: test-results/audience-inline-{red,code,presentation,check}.log. Existing
+journeys were extended rather than multiplied. The full browser matrix was not
+repeated for this markup/CSS-only refinement; no deployment or live activation.
+
+## Audience copy and homepage availability feedback, 2026-12-08
+
+The maintainer requested visitor-facing audience introductions and availability
+before opening an audience page. Replaced the review/build/JavaScript explanation
+with "Upcoming and ongoing events" and "Events and sessions recommended for you."
+Existing registration guidance remains beside attendance/save actions.
+
+Homepage audience cards show distinct upcoming/ongoing event counts or "No
+upcoming events", using the same recommended-occurrence windows as the audience
+listing. Counts are server-rendered, then age and recheck on page resume without
+catalog requests; guides, sessions and repeat occurrences do not inflate counts.
+Empty cards remain navigable. Neutral event pages still expose all audience
+recommendations; audience/event views use the same scoped mappings.
+
+Evidence: initial failing Node/Hugo cases recorded in
+test-results/audience-feedback-red.log; focused code/build/count/budget set passed
+65 cases. The first browser extension froze Date while advancing timers; switched
+the test's clock jumps to setSystemTime, preserving running-clock boundary and
+resume assertions. This was a test-harness correction, not weakened expectations.
+Final targeted E2E-081/javascript-off, E2E-093 and E2E-094 passed all 15 journeys
+across five projects. Logs: test-results/audience-feedback-code.log,
+test-results/audience-feedback-browser.log (initial failure) and
+test-results/audience-feedback-browser-final.log.
+
+Final `make check` passed 377 Node/Hugo cases and 15 Chromium smoke journeys;
+`make build` passed. Log: test-results/audience-feedback-check.log. No browser
+cases, dependencies, retries, schedules or permission changes added. The full
+720-case matrix was not repeated for this bounded refinement; its prior A0..A7
+result below remains historical, supplemented by current affected journeys on
+every browser project. No live fetch, inference or deployment.
+
+## A0..A7: audience-first canonical application, 2026-12-08
+
+The maintainer approved the execution sequence on December 8. Baseline:
+HEAD 32aa079 plus preserved, pre-existing dirty UI/factory/source-qualification
+work. Initial `npm test` passed 338 cases. No prior edits were reset, stashed,
+committed or reformatted as a side effect of this feature.
+
+Implemented locally:
+
+- Strict canonical v2 catalog, audience, assessment, guide, evaluation and approval
+  schemas. Sessions and occurrences have independent stable references; optional
+  EventGroup binds one official campaign/edition. Location/language are optional
+  metadata, not US/English admission gates.
+- Explicit lossless v1 migration and validated compatible public projection.
+  The offline session-feed-v1 mapper transforms raw field names, checks totals,
+  repeat metadata and identities, and rejects incomplete replacements. It is not
+  a qualified Microsoft live adapter.
+- assess-audience-fit skill plus v2 guide preparation/evaluation with complete
+  per-audience/session coverage, honest no-fit outcomes, exact input/model/rubric/
+  assessment bindings and retained trusted-task checks. V2 preparation requires
+  at least one strong reviewed audience guide; v1 two-segment behavior is unchanged.
+- Deterministic exact-occurrence scheduling, transition/window/non-overlap checks
+  for itinerary claims, with provisional learning sequences for unknown times.
+  The existing calendar serializer retains stable UIDs, UTC facts, safe source
+  links and alarms. No generated meeting invitations or calendar-client writes.
+- Global audience definitions, dual homepage navigation, generated audience
+  landing/event routes and shared neutral event renderer. Canonical catalogs,
+  event-local agenda storage, old root selectors and immutable shares remain
+  compatible. Prepared v2 audience-registry mismatches fail the build.
+- Build-time and browser-time lifecycle parity, exact occurrence-end boundaries,
+  repeat gaps, cancellation/unknown schedules, bounded timers and resume checks.
+  Empty active listings are honest; archived event/guide URLs remain reachable.
+  Static API guide steps preserve optional exact occurrenceId without changing
+  existing v1 routes or legacy required fields.
+
+Evidence and recovery:
+
+- Targeted canonical/v1 and assessment/generation/publication regressions passed;
+  command-wrapper tests exercise named paths, missing inputs and read-only CLIs.
+- Generated v2 integration maps raw source fixtures through synthetic assessment/
+  attestation declarations to actual root/prefix Hugo pages, models, static API,
+  immutable shares and independently parsed calendars. Non-US metadata succeeds.
+  Synthetic declarations are not actual model-quality or authenticated review
+  evidence.
+- Integration caught a registry template context error and dropped pinned
+  occurrence IDs in static API guide steps; both were fixed with regressions.
+  Build/browser tests cover exact-end, repeats, unknown/canceled cases, a third
+  configured audience and stale audience definitions.
+- Independent read-only automation and UI reviews each completed two rounds
+  within the existing limit, with no significant findings. Final-delta review
+  included group mapping, exact occurrence API projection and registry bindings.
+- First `make verify`, from repository root, passed 375 Node/Hugo cases and 15
+  Chromium smoke journeys, then failed the full matrix: 715 passed, five failed.
+  All failures were E2E-081/javascript-off, one per browser project. The new
+  build-time notice duplicated the existing no-JavaScript fallback paragraph,
+  making its independent strict locator ambiguous. Final build was not run
+  because the wrapper correctly stopped. Log:
+  test-results/audience-implementation-verify.log.
+- Consolidated the two no-JavaScript notices into one semantic fallback retaining
+  the original official-catalog link, existing warning and build-time disclosure;
+  original E2E-081 expectations were unchanged. Added root/prefix markup
+  regressions. Six focused Node/Hugo cases and all 15 corrective browser journeys
+  passed (E2E-081/javascript-off, E2E-093 and E2E-094 across five projects).
+  Logs: test-results/audience-corrective-code.log and
+  test-results/audience-corrective-browser.log. The corrective browser run used
+  its own output directory and line reporter rather than overwrite full evidence.
+- Final `make verify` rerun completed with exit 0: 375 Node/Hugo cases, 15
+  Chromium smoke journeys, all 720 full-matrix journeys and the final Hugo build
+  passed, with no skipped cases or browser retries. Log:
+  test-results/audience-implementation-verify-final.log. Generated Startups,
+  Digital natives and the existing Ignite startup-view routes are present.
+  A0..A7 local implementation is complete; live/release gates below remain separate.
+- E2E-093 verifies audience scoping, the same saved event agenda and a real
+  downloaded calendar pinned to an explicit repeat against independent oracle
+  facts. E2E-094 covers open/resumed prefix-page aging and archive access.
+  Browser source is 175,184 bytes against the unchanged 196,608-byte budget;
+  exactly two journeys were added, with no extra generated browser fixture site,
+  dependency, retry, CI-policy or schedule change.
+
+Not executed/not claimed: qualified live discovery/catalog acquisition, actual
+model generation/benchmark, authenticated human publication review, native bot-PR
+CI, calendar-client imports, remote PR/merge/deployment or scheduled refresh.
+Existing real content was not replaced with future-dated synthetic events.
+These remain separate live/release gates, not failures hidden by local fixtures.
+
 ## P0: baseline, 2026-12-04
 
 Read specifications/ADRs before implementation. Preserved all existing dirty UI
@@ -215,3 +357,91 @@ Local implementation does not complete live release gates: qualified Microsoft
 sources, approved model/budget/benchmark, actual bot-PR/current-head review
 enforcement, authorized Outlook plus second-client imports, and P7/P8 rollout
 remain unexecuted. Nothing was pushed, merged or deployed.
+
+## Local command interface, 2026-12-07
+
+Implemented CLI-001..006 from the approved local interface scope in the
+implementation plan. Root helpers.sh delegates existing npm scripts/automation
+CLIs; Makefile is the human-facing entry point. Defaults only show help.
+Named stage inputs are quoted environment values, not an eval/ARGS string;
+direct positional helper arguments remain literal. Helpers resolve repository
+cwd and retain subprocess exit codes; Make surfaces its own recipe-failure status.
+
+Development, static builds, code/smoke/full checks, synthetic preview build/serve,
+discovery, ingestion, task preparation, evaluation, virtual bundle preparation and
+validation remain separate commands. `make verify` runs the fast gate, full
+browser matrix and static build sequentially and stops at the first failure.
+Make serializes targets to avoid competing browser tiers on port 1414.
+No target invokes an agent, creates/approves a PR, enables cron or merges.
+
+Evidence:
+
+- Initial command-interface regression: eight cases failed because the entry
+  points did not exist. Corrected one test-fixture physical-path expectation for
+  macOS's /var to /private/var alias without weakening argument/cwd assertions.
+- Focused command/discovery/ingestion run: 90 Node cases passed. Hermetic command
+  tests cover checkout/argument spaces, literal shell metacharacters, missing
+  inputs, underlying errors, sequential/fail-fast verification even under make -j,
+  structured preview startup, malformed metadata and server failure propagation.
+- Actual Make commands exercised empty-registry discovery, catalog validation,
+  two-page offline ingestion and synthetic enriched preview output; no requests
+  to live sources or models. All generated test preview directories are scoped.
+- `make check` passed 331 Node/Hugo cases and 14 Chromium smoke journeys, zero
+  failures/skips. `make build` generated the production-content static site.
+- `make preview-serve` served the synthetic event on port 1315; an actual local
+  HTTP fetch confirmed its fixture label and source provenance. The temporary
+  server was stopped afterward; the existing port-1313 preview was untouched.
+- The full five-project matrix was not rerun for these wrappers; its orchestration
+  order was checked with isolated subprocess expectations. The earlier 710-case
+  P5 matrix is historical evidence, not a new wrapper-run pass.
+
+The P7 target pipeline is documented, not implemented. Current P5 preparation
+requires a human attestation; a safe draft/staging path and final-head approval
+enforcement must be designed before an agent can open a review PR without prior
+attestation. Source/candidate acceptance, exact model/budget, writer identity,
+native bot-PR checks, protections and schedule approval remain unresolved.
+No workflow, source registry, settings, dependencies or remote state changed.
+
+## Official source-qualification catalog, 2026-12-07
+
+The maintainer approved the qualification-catalog scope after bounded public
+research, then added three specific hubs and clarified that this product
+recommends sessions within an event, not upcoming events generally. Updated the
+product/source requirements and superseded Reactor-first technical prioritization:
+event/catalog fit takes precedence over easy metadata extraction.
+
+Delivered automation/source-qualification.json with eleven official-domain
+assessments, including all four maintainer-proposed URLs. Each records observed
+entry/destination/redirect URLs, exact reviewed hosts, publisher context, evidence
+and access/adapter/coverage blockers. Fabric retains an explicit observed-403
+blocker and community-content classification; official hosting is not organizer
+endorsement. Search-index leads are labeled, not treated as verified event dates.
+
+The source-qualification v1 contract accepts individually reviewed microsoft.com
+hosts, rejects lookalikes, credentials, non-HTTPS/alternate ports and unreviewed
+hosts across entry/destination/redirect/evidence URLs, and rejects forged
+qualified/approved/readiness fields. This is an offline research catalog, not a
+runtime authorization store or live availability monitor.
+
+`make sources` / `npm run sources` return the validated report: eleven domain-
+eligible assessments and zero automated-discovery-ready entries. The fixed event
+policy requires at least two distinct sessions in one event edition, a usable
+catalog and organizer review; single-session events are excluded by default.
+Two sessions is only a structural minimum, not proof of either segment guide's
+quality. This records the policy; actual event-level adapter/ingestion enforcement
+is not implemented by a catalog report.
+
+Evidence: initial regression failed for the missing feature. Seven new Node cases
+cover nonmutating/stable output, domain and URL attacks, explicit redirects,
+forged/malformed assessments, multi-session/publisher policy and actual offline
+CLI/Make execution from root and another cwd. One expectation was corrected to
+mutate the Reactor record rather than the newly higher-priority Microsoft hub;
+exact-host enforcement correctly rejected the original test mutation first.
+Final `make check` passed 338 Node/Hugo cases and 14 Chromium smoke journeys, zero
+failures/skips. Actual `make sources` and qualification-contract validation also
+completed. No new browser cases, dependencies or inference calls were added.
+
+The active discovery registry and candidate state remain byte-for-byte unchanged.
+No live source adapter, scheduled crawl, model execution, publication, PR/merge or
+settings change is claimed. Selecting/implementing a permitted complete adapter
+and verifying multi-session event candidates remain the next separate gates.

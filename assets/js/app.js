@@ -12,6 +12,7 @@ import { LEGACY_EVENT, LEGACY_EVENT_ID } from "./event-context.js";
 import { eventStorageKeys, migrateLegacyStorage, withEventStorageLock, validateStoredDraft } from "./event-state.js";
 import { initializeTelemetry } from "./telemetry.js";
 import { eventRegistration, preserveThemeForSiteLinks, validateManifest, wireEventLinks, wireEventSwitcher } from "./events.js";
+import { scopeAudience, stepInstance, recommendedOccurrences, recommendationStatus, RECOMMENDATION_LABELS, watchRecommendations } from "./audiences.js";
 
 const $ = (id) => document.getElementById(id);
 let storageKeys = eventStorageKeys(LEGACY_EVENT_ID);
@@ -35,6 +36,7 @@ let toastTimer;
 let shareRevision = 0;
 let draftRevision = 0;
 let initialized = false;
+let stopLifecycle;
 let storageNotices = [];
 const unsavedStorageKeys = new Set();
 const storageRevisions = new Map();
@@ -191,7 +193,7 @@ function selectedInstances() {
 }
 
 function pathInstances(path) {
-  return path.steps.map((step) => preferredInstance(catalog.byCode.get(step.code).instances));
+  return path.steps.map((step) => stepInstance(catalog, step));
 }
 
 function downloadCalendar(instances, name, filename, source = "session") {
@@ -345,9 +347,11 @@ function renderPath() {
     $(`path-${key}`).textContent = path[key];
   }
   renderGuideCalendar("export-path", "path-calendar-help", pathInstances(path));
-  $("path-calendar-help").append(document.createTextNode(" Uses each session's earliest listed occurrence."));
+  $("path-calendar-help").append(document.createTextNode(" Uses the recommended occurrence when specified; otherwise the first noncanceled listed occurrence."));
   $("path-steps").replaceChildren(...path.steps.map((step, index) => {
-    const session = catalog.byCode.get(step.code);
+    const source = catalog.byCode.get(step.code);
+    const selected = stepInstance(catalog, step);
+    const session = step.occurrenceId === undefined ? source : { ...source, ...selected, instances: [selected] };
     const item = node("li", "path-step");
     const card = node("article", "step-card");
     const kicker = node("p", "step-kicker");
@@ -805,7 +809,7 @@ function customizePath() {
   replaceDraft({
     version: 2, eventId: catalog.event.id, title: path.name, summary: path.description,
     steps: path.steps.map((step) => ({
-      session: snapshotSession(preferredInstance(catalog.byCode.get(step.code).instances)),
+      session: snapshotSession(stepInstance(catalog, step)),
       note: `${step.why}\n\nTake this home: ${step.takeaway}`,
     })),
   }, "Your editable copy is ready. Set the order, add notes, and create a share link.");
@@ -1152,7 +1156,16 @@ async function boot() {
   try {
     const response = await fetch(document.body.dataset.catalog);
     if (!response.ok) throw new Error(`Catalog request returned HTTP ${response.status}.`);
-    catalog = createCatalog(await response.json());
+    catalog = createCatalog(scopeAudience(await response.json(), document.body.dataset.guideAudience, document.body.dataset.guideAudienceLabel));
+    const occurrences = recommendedOccurrences(catalog);
+    stopLifecycle?.();
+    stopLifecycle = watchRecommendations(occurrences, (now) => {
+      const notice = $("recommendation-lifecycle");
+      const status = recommendationStatus(occurrences, now);
+      notice.textContent = `${RECOMMENDATION_LABELS[status]}${status === "ended" ?
+        ". This guide remains available as an archive; saved agendas and calendar downloads remain snapshots." :
+        status === "unknown" ? ". No confirmed recommended attendance times are available." : ""}`;
+    });
     renderRegistration();
     const manifestResponse = await fetch(document.body.dataset.events);
     if (!manifestResponse.ok) throw new Error(`Event directory request returned HTTP ${manifestResponse.status}.`);

@@ -3,14 +3,32 @@
 Status: revision 3 APPROVED for gated implementation, not live release.
 
 Scope: product/functional specifications, architecture, ADRs, validation strategy,
-and implementation plan. This record tracks document quality, not implementation
-test execution. No new application capability has been implemented.
+and implementation plan. The initial rounds below track document quality, not implementation
+test execution. Later dated implementation reviews are distinguished explicitly;
+current observed outcomes live in execution.md.
 
 The initial draft records the maintainer's explicit decisions: separate discovery
 and generation, human approval before publication, AI-selected high-quality
 guides, and both startup/digital-native segments. Provider, source feasibility,
 repository permissions, schedule approval, and calendar-client evidence remain
 explicit readiness gates.
+
+## Audience implementation reviews, 2026-12-08
+
+The maintainer approved A0..A7 implementation after the audience/optional-metadata
+amendments. Independent read-only reviewers examined separate substantial scopes:
+canonical contracts/mapping/assessment/preparation, and shared audience views/
+lifecycle/legacy compatibility. Round 1 reported no significant issues in either
+scope. After integration fixes, round 2 examined the final deltas and again
+reported no significant issues; no third round was required.
+
+Final-delta coverage included optional group descriptors, exact occurrence pins,
+static API projection, whole-registry stale-review checks, repeat-gap lifecycle
+parity and the actual browser calendar-download scenario. Integration independently
+caught and fixed the registry context error and dropped API pin; these were not
+silently waived. Automated and real-world acceptance remain separate: see the
+dated execution record for actual gate results and unexecuted live/model/client/
+publication checks. These reviews do not authenticate human editorial approval.
 
 ## Round 1
 

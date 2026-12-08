@@ -31,7 +31,7 @@ ajv.addFormat("source-host", (value) =>
   !/(^|\.)(localhost|local|internal|test|invalid)$/.test(value) &&
   /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(value));
 
-const kinds = ["common", "event", "catalog", "candidate", "source", "guides", "approval"];
+const kinds = ["common", "event", "catalog", "candidate", "source", "guides", "approval", "source-qualification"];
 for (const kind of kinds) {
   const schema = JSON.parse(readFileSync(new URL(`../../schemas/automation/v1/${kind}.schema.json`, import.meta.url), "utf8"));
   ajv.addSchema(schema);
@@ -102,6 +102,28 @@ function checkGuides(proposal, catalog) {
   requireCondition(segments.has("startup") && segments.has("digital-native"), "Guides must cover both segments.");
 }
 
+function checkSourceQualifications(value) {
+  const ids = new Set();
+  for (const source of value.sources) {
+    requireCondition(!ids.has(source.id), "Duplicate source qualification identity.");
+    ids.add(source.id);
+    for (const host of source.reviewedHosts) {
+      requireCondition(value.ownershipRoots.some((root) => host === root || host.endsWith(`.${root}`)),
+        "Source hosts must belong to the reviewed Microsoft ownership roots.");
+    }
+    const urls = [source.entryUrl, source.destinationUrl, ...source.redirects,
+      ...source.evidence.map((item) => item.url)].filter((url) => url !== null);
+    for (const address of urls) {
+      const url = new URL(address);
+      requireCondition((!url.port || url.port === "443") && source.reviewedHosts.includes(url.hostname),
+        "Source qualification URL must use a reviewed exact HTTPS host/port.");
+    }
+    const destination = source.redirects.at(-1) ?? source.entryUrl;
+    requireCondition(source.destinationUrl === null || source.destinationUrl === destination,
+      "Observed redirect chain must agree with the recorded destination.");
+  }
+}
+
 export function validateContract(kind, value, { catalog } = {}) {
   const validate = validators.get(kind);
   if (!validate) throw new Error(`Unknown contract: ${kind}`);
@@ -128,6 +150,7 @@ export function validateContract(kind, value, { catalog } = {}) {
       "An approved source needs accessReview.reviewedAt.");
   }
   if (kind === "guides") checkGuides(value, catalog);
+  if (kind === "source-qualification") checkSourceQualifications(value);
   return value;
 }
 

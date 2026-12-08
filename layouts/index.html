@@ -2,6 +2,8 @@
 {{- $telemetry := partial "telemetry-state.html" . -}}
 {{- $published := partialCached "events/published.html" "published" -}}
 {{- $agentAPI := partial "events/agent-api.html" . -}}
+{{- $audiencePages := partial "audiences/publish.html" . -}}
+{{- $audiences := partialCached "audiences/registry.html" "registry" -}}
 <!doctype html>
 <html lang="en">
 <head>
@@ -19,6 +21,7 @@
       {{ partial "devex-brand.html" . }}
       <nav class="main-nav" aria-label="Main navigation">
         <a href="#events">All events</a>
+        <a href="#audiences">By audience</a>
       </nav>
       <button id="theme-toggle" class="icon-button" aria-label="Switch color theme" title="Switch color theme">
         <svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg>
@@ -41,6 +44,27 @@
       <p id="route-error-message"></p>
       <a class="button" href="{{ site.Home.RelPermalink }}">Browse all events</a>
     </div>
+
+    <section id="audiences" class="section-tight container" aria-labelledby="audiences-heading">
+      <div class="section-heading"><div><p class="eyebrow">BROWSE BY AUDIENCE</p><h2 id="audiences-heading">Find the recommendations for you.</h2></div></div>
+      <ul class="event-grid" role="list">
+        {{- range $audiences }}
+        {{- $availability := slice -}}{{- $active := 0 -}}
+        {{- range index $audiencePages .id -}}
+          {{- $availability = $availability | append (dict "eventId" .event.id "occurrences" .occurrences) -}}
+          {{- if in (slice "upcoming" "ongoing") .status -}}{{- $active = add $active 1 -}}{{- end -}}
+        {{- end }}
+        <li class="event-card" data-audience-id="{{ .id }}" data-audience-events="{{ jsonify $availability }}">
+          <div class="event-card-top audience-card-heading">
+            <h3><a class="event-card-link" href="{{ printf "%s/" .slug | relURL }}">{{ .label }}</a></h3>
+            <span class="badge{{ if $active }} badge-accent{{ end }}" data-audience-count role="status" aria-atomic="true">{{ if $active }}{{ $active }} event{{ if ne $active 1 }}s{{ end }}{{ else }}No upcoming events{{ end }}</span>
+          </div>
+          <p class="event-card-summary">{{ .rubric }}</p>
+          <span class="event-card-action" aria-hidden="true">Browse recommendations &rarr;</span>
+        </li>
+        {{- end }}
+      </ul>
+    </section>
 
     <section id="highlights" class="section-tight container" aria-labelledby="highlights-heading" hidden>
       <div class="section-heading">
@@ -68,7 +92,9 @@
         {{- range $published }}
         {{- $event := partialCached "events/metadata.html" . .File.ContentBaseName }}
         <li class="event-card" data-event-card data-event-id="{{ $event.id }}">
-          <p class="event-card-top"><span class="badge" data-event-status hidden></span><span class="session-code">{{ $event.timeZoneAbbreviation }} &middot; {{ $event.timeZone }}</span></p>
+          {{- $start := time.AsTime (printf "%sT00:00:00" $event.startDate) $event.timeZone -}}
+          {{- $end := (time.AsTime (printf "%sT00:00:00" $event.endDate) $event.timeZone).AddDate 0 0 1 -}}
+          <p class="event-card-top"><span class="badge" data-event-status>{{ if ge now $end }}Past event{{ else if ge now $start }}Happening now{{ else }}Upcoming{{ end }}</span><span class="session-code">{{ $event.timeZoneAbbreviation }} &middot; {{ $event.timeZone }}</span></p>
           <h3><a class="event-card-link" href="{{ .RelPermalink }}" data-event-id="{{ $event.id }}" data-event-source="directory">{{ $event.name }}</a></h3>
           <p class="event-card-dates"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg><time datetime="{{ $event.startDate }}">{{ partial "events/date-range.html" $event }}</time></p>
           <p class="event-card-summary">{{ $event.summary }}</p>

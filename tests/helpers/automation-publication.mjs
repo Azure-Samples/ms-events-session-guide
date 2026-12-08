@@ -39,9 +39,9 @@ export function enrichedPublicationFixture(change = () => {}) {
   });
 }
 
-export async function buildPublicationSite(dir, { prefix = "/repo", destination, mutate, expectedError, change } = {}) {
+export async function buildPublicationSite(dir, { prefix = "/repo", destination, mutate, expectedError, change, input: suppliedInput } = {}) {
   const root = resolve(new URL("../..", import.meta.url).pathname);
-  const input = enrichedPublicationFixture(change);
+  const input = suppliedInput ?? enrichedPublicationFixture(change);
   const bundle = prepareEventBundle(input);
   await mkdir(dir, { recursive: true });
   await cp(`${root}/tests/fixtures/content`, `${dir}/content`, { recursive: true });

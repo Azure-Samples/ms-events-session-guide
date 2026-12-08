@@ -6,6 +6,7 @@ import { evaluateGuideProposal, prepareGuideTask } from "./generation.mjs";
 import { snapshotSession, validateGuide } from "../../assets/js/guides.js";
 import { LEGACY_AUDIENCES, validateEvent } from "../../assets/js/event-context.js";
 import { validateProvenance } from "../../assets/js/session-facts.js";
+import { prepareAudienceEventBundle } from "./audience-publication.mjs";
 
 function requireCondition(condition, message) {
   if (!condition) throw new Error(message);
@@ -19,6 +20,9 @@ function json(value) {
  * model-controlled artifacts; the JSON attestation is not authenticated review.
  */
 export function prepareEventBundle({ catalog, proposal, evaluation, approval, authorizedTask }) {
+  if (catalog?.schemaVersion === 2) {
+    return prepareAudienceEventBundle({ catalog, proposal, evaluation, approval, authorizedTask });
+  }
   const report = evaluateGuideProposal(catalog, proposal, evaluation);
   requireCondition(report.status === "readyForHumanReview", "Guide evaluation requires revision before preparation.");
   requireCondition(authorizedTask !== null && typeof authorizedTask === "object" &&
@@ -36,17 +40,6 @@ export function prepareEventBundle({ catalog, proposal, evaluation, approval, au
     requireCondition(approval[key] === expected, `Approval ${key} binding mismatch.`);
   }
 
-  // P1 accepts a wider interchange than the browser's immutable snapshots.
-  // Validate every row, not just recommended sessions, without normalizing it.
-  const { registrationUrl, ...eventMetadata } = catalog.event;
-  validateProvenance(catalog.provenance);
-  validateEvent({
-    ...eventMetadata, ...(registrationUrl === null ? {} : { registrationUrl }),
-    url: `/events/${eventId}/`, catalogVersion: "preview",
-  });
-  for (const instance of catalog.instances) {
-    snapshotSession({ ...instance, start: instance.start ?? "", end: instance.end ?? "" });
-  }
   const codes = new Map(catalog.instances.map((instance) => [instance.sessionId, instance.code]));
   const guides = {
     audiences: LEGACY_AUDIENCES.map((audience) => ({ ...audience })),
@@ -59,11 +52,31 @@ export function prepareEventBundle({ catalog, proposal, evaluation, approval, au
       })),
     })),
   };
+  return preparePublicFiles({ catalog, guides, bindings });
+}
+
+/** Pure rendering only; callers must enforce the exact reviewed-input gates.
+ * Files remain virtual, and no approval or publication permission is conferred.
+ */
+export function preparePublicFiles({ catalog, guides, bindings, metadata = {} }) {
+  validateContract("catalog", catalog);
+  const eventId = catalog.event.id;
+  const { registrationUrl, ...eventMetadata } = catalog.event;
+  validateProvenance(catalog.provenance);
+  validateEvent({
+    ...eventMetadata, ...(registrationUrl === null ? {} : { registrationUrl }),
+    url: `/events/${eventId}/`, catalogVersion: "preview",
+  });
+  for (const instance of catalog.instances) {
+    snapshotSession({ ...instance, start: instance.start ?? "", end: instance.end ?? "" });
+  }
   for (const path of guides.paths) {
     validateGuide({
       version: 2, eventId, title: path.name, summary: path.description,
       steps: path.steps.map((step) => {
-        const instance = catalog.instances.find((row) => row.code === step.code);
+        const instance = catalog.instances.find((row) => row.code === step.code &&
+          (step.occurrenceId === undefined || row.id === step.occurrenceId));
+        requireCondition(instance, "Prepared guide references an unknown occurrence.");
         return {
           session: { ...instance, start: instance.start ?? "", end: instance.end ?? "" },
           note: `${step.why}\n\nTake this home: ${step.takeaway}`,
@@ -71,12 +84,12 @@ export function prepareEventBundle({ catalog, proposal, evaluation, approval, au
       }),
     });
   }
-  const { id, name, ...metadata } = eventMetadata;
+  const { id, name, ...eventFields } = eventMetadata;
   const frontmatter = {
     title: name,
     build: { publishResources: false },
     params: {
-      eventId: id, ...metadata,
+      eventId: id, ...eventFields, ...metadata,
       ...(registrationUrl === null ? {} : { registrationUrl }),
       keywords: [], catalogFormat: "automation-v1",
     },

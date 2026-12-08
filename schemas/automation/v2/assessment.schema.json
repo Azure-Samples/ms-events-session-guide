@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ms-events:automation:v2:assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "eventId", "catalogHash", "evidenceHash", "audienceHash", "taskHash", "promptVersion", "model", "config", "audiences"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "eventId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+    "catalogHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "evidenceHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "audienceHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "taskHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" },
+    "promptVersion": { "$ref": "urn:ms-events:automation:v1:common#/$defs/version" },
+    "model": { "$ref": "#/$defs/model" },
+    "config": { "type": "object" },
+    "audiences": {
+      "type": "array", "minItems": 1, "maxItems": 20,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["audienceId", "result", "reason", "sessions"],
+        "properties": {
+          "audienceId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+          "result": { "enum": ["matched", "no-fit", "insufficient-evidence"] },
+          "reason": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+          "sessions": {
+            "type": "array", "minItems": 1, "maxItems": 20000,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["sessionId", "fit", "reason", "supportingUrls"],
+              "properties": {
+                "sessionId": { "$ref": "urn:ms-events:automation:v1:common#/$defs/id" },
+                "fit": { "enum": ["strong", "none", "insufficient-evidence"] },
+                "reason": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+                "supportingUrls": { "$ref": "#/$defs/urls" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "model": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "id", "configHash"],
+      "properties": {
+        "provider": { "const": "github-copilot" },
+        "id": { "$ref": "urn:ms-events:automation:v1:common#/$defs/id" },
+        "configHash": { "$ref": "urn:ms-events:automation:v1:common#/$defs/hash" }
+      }
+    },
+    "urls": {
+      "type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true,
+      "items": { "$ref": "urn:ms-events:automation:v1:common#/$defs/url" }
+    }
+  }
+}

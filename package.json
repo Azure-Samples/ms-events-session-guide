@@ -6,9 +6,12 @@
     "@microsoft/applicationinsights-web-basic": "3.4.6"
   },
   "scripts": {
+    "sources": "node scripts/automation/sources.mjs",
     "validate:automation": "node scripts/automation/validate.mjs",
     "discover:events": "node scripts/automation/discover.mjs",
     "ingest:catalog": "node scripts/automation/ingest.mjs",
+    "map:catalog": "node scripts/automation/map-catalog.mjs",
+    "assess:audiences": "node scripts/automation/assess.mjs",
     "generate:guides": "node scripts/automation/generate.mjs",
     "prepare:event": "node scripts/automation/prepare.mjs",
     "preview:automation": "node scripts/automation/preview.mjs",

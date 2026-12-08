@@ -88,10 +88,12 @@
     {{- range .steps -}}
       {{- $id := $codes.Get .code -}}
       {{- $url := printf "%s/sessions/%s.json" $base (sha256 $id) | relURL -}}
-      {{- $steps = $steps | append (dict
+      {{- $step := dict
         "code" .code "sessionId" $id "detailUrl" $url
         "stage" .stage "why" .why "takeaway" .takeaway
-      ) -}}
+      -}}
+      {{- with .occurrenceId -}}{{- $step = merge $step (dict "occurrenceId" .) -}}{{- end -}}
+      {{- $steps = $steps | append $step -}}
     {{- end -}}
     {{- $paths = $paths | append (dict
       "id" .id "name" .name "audience" .audience "label" .label
@@ -139,7 +141,7 @@ the current API directory. Official catalog/registration URLs are external HTTPS
 
 ## Version 1 field schemas
 
-Every JSON document has integer schemaVersion=1. All fields below are required;
+Every JSON document has integer schemaVersion=1. Fields below are required unless noted;
 unknown nullable facts are JSON null. Lists are arrays (possibly empty).
 IDs/codes are opaque, event-scoped strings: never parse them as paths. A detail
 filename is the full lowercase SHA-256 of the UTF-8 sessionId, not its code.
@@ -191,9 +193,13 @@ filename is the full lowercase SHA-256 of the UTF-8 sessionId, not its code.
   audiences: {id,label}[], paths: Path[]}.
 - Path: {id, name, audience, label, headline, description, outcome, fit,
   steps: {code, sessionId, detailUrl, stage, why, takeaway}[]}.
-  Path order is learning order, not a conflict-free schedule or an occurrence
-  selection. Repeated occurrences are alternatives; inspect all times and
-  conflicts before planning attendance.
+  Optional step.occurrenceId pins the exact occurrence.id in the referenced
+  session detail. Honor that pin; never substitute the earliest time or another
+  repeat. Legacy steps without occurrenceId leave repeated occurrences as
+  alternatives and require an explicit occurrence choice for attendance.
+  Path order is learning order, not a conflict-free schedule. A pin is not proof
+  of availability; inspect times, cancellation state, attendance evidence and
+  conflicts before planning attendance. Unknown facts remain unknown.
 
 Calendar download/import and official event registration are separate actions.
 Saving a session, fetching JSON, or importing a calendar does not register you,

@@ -93,6 +93,10 @@ export function createCatalog(payload) {
       }
       const session = byCode.get(step.code);
       if (!session) throw new Error(`The ${path.name} path references a missing session: ${step.code}.`);
+      if (step.occurrenceId !== undefined && (typeof step.occurrenceId !== "string" ||
+          !session.instances.some(({ id }) => id === step.occurrenceId))) {
+        throw new Error(`The ${path.name} path references an invalid occurrence: ${step.occurrenceId}.`);
+      }
       session.recommendations.push({ path, step, index });
     });
   }

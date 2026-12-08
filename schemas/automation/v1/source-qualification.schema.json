@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ms-events:automation:v1:source-qualification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "assessedOn", "ownershipRoots", "eventPolicy", "sources"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "assessedOn": { "$ref": "urn:ms-events:automation:v1:common#/$defs/date" },
+    "ownershipRoots": { "const": ["microsoft.com"] },
+    "eventPolicy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["purpose", "minimumDistinctSessions", "singleSessionEvents", "requireSameEventEdition", "requireUsableCatalog", "organizerReview"],
+      "properties": {
+        "purpose": { "const": "session-recommendations" },
+        "minimumDistinctSessions": { "const": 2 },
+        "singleSessionEvents": { "const": "exclude-by-default" },
+        "requireSameEventEdition": { "const": true },
+        "requireUsableCatalog": { "const": true },
+        "organizerReview": { "const": "per-event" }
+      }
+    },
+    "sources": {
+      "type": "array", "minItems": 1, "maxItems": 50,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "priority", "entryUrl", "destinationUrl", "redirects", "reviewedHosts", "scope", "publisherContext", "status", "accessReview", "evidence", "blockers"],
+        "properties": {
+          "id": { "$ref": "urn:ms-events:automation:v1:common#/$defs/slug" },
+          "name": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" },
+          "priority": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "entryUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/url" },
+          "destinationUrl": { "$ref": "urn:ms-events:automation:v1:common#/$defs/nullableUrl" },
+          "redirects": {
+            "type": "array", "maxItems": 10, "uniqueItems": true,
+            "items": { "$ref": "urn:ms-events:automation:v1:common#/$defs/url" }
+          },
+          "reviewedHosts": {
+            "type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true,
+            "items": { "type": "string", "maxLength": 253, "format": "source-host" }
+          },
+          "scope": { "enum": ["discovery-hub", "event-family", "community-hub", "archive"] },
+          "publisherContext": { "enum": ["microsoft-site", "community-content", "unverified"] },
+          "status": { "enum": ["needs-adapter", "needs-verification", "archive-only", "access-blocked"] },
+          "accessReview": { "enum": ["pending", "blocked"] },
+          "evidence": {
+            "type": "array", "minItems": 1, "maxItems": 10,
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["url", "observation"],
+              "properties": {
+                "url": { "$ref": "urn:ms-events:automation:v1:common#/$defs/url" },
+                "observation": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" }
+              }
+            }
+          },
+          "blockers": {
+            "type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true,
+            "items": { "$ref": "urn:ms-events:automation:v1:common#/$defs/text" }
+          }
+        }
+      }
+    }
+  }
+}

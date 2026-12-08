@@ -1,10 +1,11 @@
 import { test, expect } from "./helpers.mjs";
+import { assertDirectoryComponents, assertEventComponents, assertKeyboardFocus } from "./component-contract.mjs";
 
 test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
 for (const width of [320, 390, 768, 820, 1024, 1440]) {
   for (const theme of ["light", "dark"]) {
-    test(`E2E-085/${width}/${theme} branding and controls fit the viewport`, async ({ page }) => {
+    test(`E2E-085/${width}/${theme} branding and controls fit the viewport`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 900 });
       await page.clock.setFixedTime(new Date("2026-11-12T12:00:00Z"));
       await page.goto(`/?scoutTheme=${theme}`);
@@ -13,6 +14,15 @@ for (const width of [320, 390, 768, 820, 1024, 1440]) {
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       await expect(page.locator(".site-header")).toContainText("Microsoft Events Guide");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await assertDirectoryComponents(page, theme, width);
+      for (const audience of await page.locator("#audiences .event-card").all()) {
+        const heading = await audience.locator(".audience-card-heading").boundingBox();
+        const title = await audience.locator("h3").boundingBox();
+        const badge = await audience.locator("[data-audience-count]").boundingBox();
+        expect(badge.x).toBeGreaterThanOrEqual(title.x + title.width);
+        expect(Math.abs(badge.y + badge.height / 2 - title.y - title.height / 2)).toBeLessThan(1);
+        expect(Math.abs(badge.x + badge.width - heading.x - heading.width)).toBeLessThan(1);
+      }
       await page.locator("#event-list").getByRole("link", { name: "Contoso Dev Days 2026 (fixture)" }).click();
       await expect(page.locator("#app-content")).toBeVisible();
       await expect(page.locator(".site-header")).toContainText("DevEx");
@@ -43,11 +53,18 @@ for (const width of [320, 390, 768, 820, 1024, 1440]) {
         const choices = await page.locator(".journey-choices").boundingBox();
         expect(choices.y + choices.height).toBeLessThanOrEqual(900);
       }
+      await assertEventComponents(page, theme, width);
+      if (width === 390 || width === 1440) {
+        await testInfo.attach(`registration-card-${width}-${theme}`, {
+          body: await notice.screenshot({ animations: "disabled", caret: "hide" }), contentType: "image/png",
+        });
+      }
       await page.getByText("Switch event", { exact: true }).click();
       const bounds = await page.locator(".event-switcher-list").boundingBox();
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
       await page.keyboard.press("Escape");
+      await assertKeyboardFocus(page.locator(".event-switcher summary"), theme);
       await page.getByRole("button", { name: "Save DEV200", exact: true }).click();
       await expect(page.locator("#nav-saved-count")).toHaveText("1");
       await expect(page.locator("#toast")).toBeVisible();

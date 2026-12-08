@@ -11,14 +11,30 @@ ical.js. Add tests alongside the responsible implementation, not a second runner
 | --- | --- |
 | DISC-001..005 | Reviewed official-source fixtures; upcoming/past/unknown dates; edition deduplication; accepted/rejected persistence; redirect/private-host attacks; partial source failures; no public-content writes; P2 reports precision (true relevant candidates / all proposed relevant candidates) against a human-labeled set, with raw counts and unevaluable cases separate |
 | ING-001..006 | Independently reviewed expected normalized records; paginated reconciliation; missing totals; invalid time/DST/identity data; unknown livestreams; renamed/moved/repeated/canceled/missing sessions; deterministic reruns; retain-last-good failures |
-| GUIDE-001..007 | Full candidate-pool coverage ledger; missing/chunked records; two segment rubric scorecards; invalid references/claims; injected instructions; provider failure/rate/token/cost limits; no-change model-call suppression; approval hash/version invalidation for changed evidence/canceled sessions; recorded carry-forward only for validated time/room changes |
-| PUB-001..004 | Incomplete bundle rejection; both guide approvals bound to exact inputs; duplicate PR/no-op/reviewer-edit handling; race/stale-base and stale-scorecard failures; final-head binding validation; path/provenance checks; actual bot-created PR native CI; human approval and reviewed rollback |
+| ING-007 | automation-canonical and automation-audience-generation/integration cases: required/nullable/optional fields; raw-adapter mapping and completeness diagnostics; missing country/location/language does not block publication, known non-US/non-English metadata retained without rejection and unknowns not inferred; audience/session/occurrence references, explicit v1 migration and exact bindings; generated event/audience/API/calendar parity with missing-time/canceled exclusions |
+| GUIDE-001..007 | Full candidate-pool coverage ledger; missing/chunked records; configurable audience rubric scorecards and explicit no-fit/insufficient-evidence outcomes; invalid references/claims; injected instructions; provider failure/rate/token/cost limits; no-change model-call suppression; approval hash/version invalidation for changed evidence/canceled sessions; recorded carry-forward only for validated time/room changes |
+| PUB-001..004 | Incomplete bundle rejection; at least one matched reviewed audience guide with exact approval/input bindings, zero-match rejection; duplicate PR/no-op/reviewer-edit handling; race/stale-base and stale-scorecard failures; final-head binding validation; path/provenance checks; actual bot-created PR native CI; human approval and reviewed rollback |
 | UX-001..003 | Real generated bundle in directory/detail/search/filter/agenda/custom/share flows, prefix deployment, mobile/desktop themes/accessibility, provenance and official links, old Ignite state/shares |
+| UX-004/005, AUD-001..004 | audiences/audience-build and canonical integration cases, E2E-093/094: dual homepage entry paths; audience/event mapping parity; build/browser clock boundaries, ongoing/repeated occurrences, cancellations and unknown schedules; open/resumed-page aging, honest empty states, ended-page access and root/prefix routing; legacy v1 payload/hash and event-local state compatibility. No scheduled build/source/model activation. |
 | CAL-001..004 | Parse downloaded calendars independently: UTC/DST, stable UID, Unicode/escaping/folding, direct URL, 15-minute VALARM, exclusions/overlaps/repeats; authorized Outlook + second-client import evidence separately |
 | API-001..002 | HTTP-fetch-only link traversal from /agents.md under root and repository prefix; complete index/detail referential integrity; attendance/freshness parity with UI |
 | OPS-001..003 | Due-time boundary/fairness/checkpoint tests, UTC schedules, time/request budgets, disabled/no-op mode, sanitized run summaries, recovery from missing caches, no scheduled browser tests |
 
 ## Test levels and limits
+
+Source-qualification SRC-001..006 cases validate the offline catalog, strict
+Microsoft-root/exact-host and redirect/evidence URL checks, publisher distinctions,
+same-edition multi-session policy, rejection of forged approval/readiness, stable
+read-only CLI/Make output and unchanged active discovery/candidate files.
+The catalog's session policy is not proof of actual event-level filtering or
+complete live adapter coverage; those require verified event/session data.
+
+The local helpers/Make interface has CLI-001..006 criteria in the implementation
+plan. tests/command-interface.test.mjs uses isolated subprocess stubs for exact
+argument transport, paths with spaces, missing inputs, exit codes, fail-fast
+verification order and structured preview serving. Actual offline validation,
+empty-registry discovery, ingestion and a generated preview exercise real CLIs.
+These checks do not qualify live sources or prove scheduled agent/PR execution.
 
 Fast PR tests use versioned, permitted source fixtures with independently
 reviewed expected facts. Do not generate golden expectations from the parser being

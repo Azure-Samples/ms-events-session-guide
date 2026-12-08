@@ -42,7 +42,7 @@ function array(value, label, max, min = 0) {
   requireCondition(Array.isArray(value) && value.length >= min && value.length <= max, `${label} has invalid length.`);
 }
 
-function configFor(value) {
+export function configFor(value) {
   requireCondition(value !== null && typeof value === "object" && !Array.isArray(value), "config must be an object.");
   const keys = Object.hasOwn(value, "attendancePreference") ? [...CONFIG_KEYS, "attendancePreference"] : CONFIG_KEYS;
   object(value, keys, "config");
@@ -84,15 +84,7 @@ function chunkFor(sessions, index) {
   return chunk;
 }
 
-/** Pure, lossless preparation; character limits count UTF-16 JSON code units,
- * not tokens. Chunk limits cover JSON.stringify(chunk); total covers
- * JSON.stringify(task), including metadata. No session is split or sampled.
- */
-export function prepareGuideTask(catalog, config) {
-  validateContract("catalog", catalog);
-  const settings = configFor(config);
-  const sessions = sessionsFor(catalog);
-  requireCondition(sessions.length > 0, "Generation requires a nonempty catalog.");
+export function createGuideChunks(sessions, settings) {
   const chunks = [];
   let current = [];
   const flush = () => {
@@ -112,6 +104,19 @@ export function prepareGuideTask(catalog, config) {
     current = candidate.sessions;
   }
   flush();
+  return chunks;
+}
+
+/** Pure, lossless preparation; character limits count UTF-16 JSON code units,
+ * not tokens. Chunk limits cover JSON.stringify(chunk); total covers
+ * JSON.stringify(task), including metadata. No session is split or sampled.
+ */
+export function prepareGuideTask(catalog, config) {
+  validateContract("catalog", catalog);
+  const settings = configFor(config);
+  const sessions = sessionsFor(catalog);
+  requireCondition(sessions.length > 0, "Generation requires a nonempty catalog.");
+  const chunks = createGuideChunks(sessions, settings);
   const task = {
     schemaVersion: 1, kind: "guide-generation-task", event: structuredClone(catalog.event),
     provenance: structuredClone(catalog.provenance),

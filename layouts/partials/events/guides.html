@@ -6,10 +6,23 @@
 {{- $where := .where -}}
 {{- $guides := .guides -}}
 {{- $codes := .codes -}}
+{{- $occurrences := newScratch -}}
+{{- range .instances -}}{{- $occurrences.Set .id .code -}}{{- end -}}
+{{- $registered := slice -}}
+{{- $requireRegistered := .requireRegistered -}}
+{{- if $requireRegistered -}}
+  {{- range partialCached "audiences/registry.html" "registry" -}}{{- $registered = $registered | append .id -}}{{- end -}}
+{{- end -}}
 {{- $slug := `^[a-z0-9]+(-[a-z0-9]+)*$` -}}
 {{- if or (not (reflect.IsMap $guides)) (not (reflect.IsSlice (index $guides "audiences"))) (not (reflect.IsSlice (index $guides "paths"))) -}}
   {{- errorf "%s: guides.json must be an object with audiences and paths arrays" $where -}}
   {{- $guides = dict "audiences" slice "paths" slice -}}
+{{- end -}}
+{{- if isset $guides "audienceRegistry" -}}
+  {{- $currentRegistry := partialCached "audiences/registry.html" "registry" -}}
+  {{- if ne (jsonify $guides.audienceRegistry) (jsonify hugo.Data.audiences) -}}
+    {{- errorf "%s: audienceRegistry does not match the current data/audiences.json; renew the reviewed audience assessment and guide approval" $where -}}
+  {{- end -}}
 {{- end -}}
 {{- $audiences := slice -}}
 {{- $audienceIds := slice -}}
@@ -22,6 +35,8 @@
     {{- errorf "%s: audience ID %q is reserved for the custom guide entry" $where $id -}}
   {{- else if in $audienceIds $id -}}
     {{- errorf "%s: duplicate audience ID %q" $where $id -}}
+  {{- else if and $requireRegistered (not (in $registered $id)) -}}
+    {{- errorf "%s: audience %q is not registered in data/audiences.json" $where $id -}}
   {{- end -}}
   {{- if or (ne (printf "%T" $label) "string") (not (strings.TrimSpace $label)) -}}
     {{- errorf "%s: audiences[%d].label must be nonempty text" $where $index -}}
@@ -68,6 +83,11 @@
       {{- errorf "%s: curated guide %q lists session code %q more than once" $where $path.id $step.code -}}
     {{- end -}}
     {{- $stepCodes = $stepCodes | append $step.code -}}
+    {{- if isset $step "occurrenceId" -}}
+      {{- if or (ne (printf "%T" $step.occurrenceId) "string") (not $step.occurrenceId) (ne ($occurrences.Get $step.occurrenceId) $step.code) -}}
+        {{- errorf "%s: guide %q has an invalid occurrenceId for session %q" $where $path.id $step.code -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 {{- range $audiences -}}

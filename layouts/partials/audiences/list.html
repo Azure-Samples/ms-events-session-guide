@@ -1,0 +1,41 @@
+{{- $audience := .audience -}}
+{{- $telemetry := partial "telemetry-state.html" site.Home -}}
+<!doctype html>
+<html lang="en">
+<head>{{ partial "head.html" (dict "title" (printf "%s | %s" $audience.label site.Title) "description" $audience.rubric) }}</head>
+<body class="directory-page" data-home="{{ site.Home.RelPermalink }}">
+  {{ partial "icons.html" . }}
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="header-inner container">
+    {{ partial "devex-brand.html" . }}
+    <nav class="main-nav" aria-label="Main navigation"><a href="{{ site.Home.RelPermalink }}#audiences">Audiences</a><a href="{{ site.Home.RelPermalink }}#events">All events</a></nav>
+    <button id="theme-toggle" class="icon-button" aria-label="Switch color theme" title="Switch color theme"><svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg></button>
+  </div></header>
+  <main id="main" class="container">
+    <section class="section" aria-labelledby="audience-title">
+      <p class="eyebrow">BROWSE BY AUDIENCE</p>
+      <h1 id="audience-title">{{ $audience.label }}</h1><p class="hero-description">{{ $audience.rubric }}</p>
+      <h2>Upcoming and ongoing events</h2>
+      <p>Events and sessions recommended for you.</p>
+      {{- $active := 0 -}}
+      <ul class="event-grid" role="list">
+      {{- range .entries -}}
+        {{- $visible := in (slice "upcoming" "ongoing") .status -}}
+        {{- if $visible -}}{{- $active = add $active 1 -}}{{- end -}}
+        <li class="event-card" data-recommendation="{{ jsonify .occurrences }}"{{ if not $visible }} hidden{{ end }}>
+          <p class="event-card-top"><span class="badge badge-accent" data-recommendation-status>{{ cond (eq .status "ongoing") "In progress" "Upcoming" }}</span></p>
+          <h3><a class="event-card-link" href="{{ .url }}">{{ .event.name }}</a></h3>
+          <p class="event-card-dates">{{ partial "events/date-range.html" .event }} · {{ .event.timeZone }}</p>
+          <p class="event-card-summary">{{ .event.summary }}</p>
+          <span class="event-card-action" aria-hidden="true">Open {{ $audience.label }} guides &rarr;</span>
+        </li>
+      {{- end -}}
+      </ul>
+      <p id="audience-empty" class="notice" role="status"{{ if $active }} hidden{{ end }}>No upcoming events for this audience yet. <a href="{{ site.Home.RelPermalink }}#events">Browse all events, including archives</a>.</p>
+    </section>
+  </main>
+  {{ partial "site-footer.html" (dict "telemetry" $telemetry "backToTop" false) }}
+  {{ $script := resources.Get "js/audience-directory.js" | js.Build (dict "target" "es2020" "format" "esm" "minify" true "defines" $telemetry.defines) | fingerprint "sha256" }}
+  <script type="module" src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+</body>
+</html>

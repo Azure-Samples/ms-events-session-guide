@@ -10,6 +10,7 @@ import {
 import { decodeGuide, getGuideEventId } from "./guides.js";
 import { LEGACY_EVENT_ID } from "./event-context.js";
 import { initializeTelemetry } from "./telemetry.js";
+import { audienceEventCount, watchRecommendations } from "./audiences.js";
 
 const $ = (id) => document.getElementById(id);
 let telemetry;
@@ -35,6 +36,20 @@ async function loadManifest() {
   const response = await fetch(document.body.dataset.events);
   if (!response.ok) throw new Error(`The event directory request returned HTTP ${response.status}.`);
   return validateManifest(await response.json());
+}
+
+function setupAudienceCounts() {
+  const cards = [...document.querySelectorAll("[data-audience-events]")].map((card) => ({
+    card, events: JSON.parse(card.dataset.audienceEvents),
+  }));
+  watchRecommendations(cards.flatMap(({ events }) => events.flatMap(({ occurrences }) => occurrences)), (now) => {
+    for (const { card, events } of cards) {
+      const count = audienceEventCount(events, now);
+      const badge = card.querySelector("[data-audience-count]");
+      badge.textContent = count ? `${count} event${count === 1 ? "" : "s"}` : "No upcoming events";
+      badge.classList.toggle("badge-accent", count > 0);
+    }
+  });
 }
 
 function showRouteError(message) {
@@ -128,6 +143,7 @@ function setupSearch(events) {
 
 async function main() {
   setupTheme();
+  setupAudienceCounts();
   wireEventLinks(document.body, () => telemetry);
   const manifestPromise = loadManifest();
   if (await bridgeEventLink(manifestPromise)) return;

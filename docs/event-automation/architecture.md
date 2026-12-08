@@ -1,6 +1,8 @@
 # Architecture: independent build-time capabilities
 
-Status: proposed except explicitly accepted decisions in the ADRs.
+Status: reviewed design for gated implementation; [ADRs](../adr/README.md) retain
+their individual acceptance status. Local implemented capabilities and proposed
+P7/P8 orchestration/release are distinguished in [execution](execution.md).
 The runtime remains Hugo + browser JavaScript on GitHub Pages.
 
 ## Capability boundaries
@@ -38,12 +40,11 @@ conditional writes to avoid lost updates, and must not trigger deployment.
 State-path and public-content-path allowlists are distinct.
 
 Introduce explicit schema-versioned internal contracts before new adapters.
-Map validated snapshots to the current normalized bundle shape or evolve it with
-a tested compatibility adapter. Current Hugo normalization drops unrecognized
-fields, so adding provenance, official session URLs, cancellation states, or
-livestream evidence requires deliberate propagation through Hugo, browser
-models, calendar output, and static API. An empty delivery/viewing array must
-not be reinterpreted as false when the source is unknown.
+Map validated snapshots to an explicit tested format. Legacy Hugo formats retain
+their original field projections; automation-v1 now deliberately propagates
+provenance, official session URLs, cancellation states and attendance evidence
+through Hugo, browser models, calendar output and the static API. An empty
+delivery/viewing array must not be reinterpreted as false when the source is unknown.
 
 Preserve Ignite raw-format ingestion, published event/session/occurrence IDs,
 legacy share links, browser-local state, and immutable custom/shared snapshots.
@@ -143,6 +144,105 @@ Public-repo schedules may disable after 60 days without activity. Avoid top-of-h
 cron, expose last success/deferred work, document manual catch-up and re-enable
 steps, and do not claim an internal scheduled watchdog can detect its own total
 disablement. No artificial keepalive commits.
+
+## Audience/event/guide model
+
+Status: locally implemented for the December 8 approved A0..A7 scope; current
+execution evidence and live/release limits are separate in execution.md.
+Earlier segment references describe the audience concept, not a second entity.
+V1 two-segment contracts remain compatible; canonical v2 supports at least one
+strong matched audience guide and explicit occurrence planning.
+
+Global audience definitions live in data/audiences.json. Public event bundles
+retain their compatible guides.json paths; new v2 proposals reference audienceId,
+an exact audience registry and a full-pool audience/session-fit assessment.
+
+Entities:
+
+| Entity | Responsibility |
+| --- | --- |
+| Event | Edition identity, dates, organizer/source metadata and its session catalog; research/ingestion state is independent of published recommendations |
+| Session/occurrence | Belongs to one event edition; retain stable IDs, schedule/status and evidence |
+| Audience | Global stable identity, label, needs and recommendation rubric, independent of any event |
+| Recommendation guide | The curated event-to-audience mapping: eventId, audienceId in the new model, intended outcome, ordered session references, rationale/takeaways, exact evidence/model/rubric bindings and review state; existing v1 segment fields require a compatible migration |
+
+Permit multiple guides for an event/audience pair, as current Ignite startup
+launch/AI paths already demonstrate; do not impose an accidental unique-pair
+constraint. Sessions remain canonical event data rather than copied per audience.
+Global audience/rubric changes have explicit version/hash binding so stale
+recommendation approval cannot survive a changed audience definition.
+
+An audience view lists reviewed event-specific guides for that audience across
+events. An event view shows its sessions and guides grouped by
+audience. Both are projections of the same guide mappings, not separate curation
+copies or a generic upcoming-events directory. Unmapped research leads do not
+automatically become public listings.
+
+The homepage provides both event and audience entry paths. Audience pages at
+/startups/ and /digital-natives/ select reviewed upcoming/current recommendations
+at build time. Browser aging applies the same occurrence-end/status rules on
+load and as time passes, without a network request. Re-evaluate after a suspended
+page resumes; do not rely solely on a timer firing exactly on time. No scheduled
+rebuild is approved. Without JavaScript, the listing reflects its build instant.
+The active window uses eligible recommended occurrences, not every occurrence in
+the event catalog. Unknown schedules stay outside the confirmed active listing.
+Past events remain accessible through clearly distinguished event navigation and
+stable URLs, not as filler in an empty upcoming-audience view.
+
+Hugo builds the audience read models without a backend
+or database. Preserve existing event URLs, browser-local state, share snapshots,
+calendar identities and API compatibility through a versioned migration. Initial
+guides stay single-event; cross-event itineraries would be a separate feature.
+V2 publication requires at least one strong reviewed audience guide;
+the separate v1 implementation still requires both initial segments.
+
+### Optional event-group parent
+
+The maintainer highlighted worldwide AI Tour stops and noted that not every
+grouping is a tour. Canonical v2 uses optional EventGroup with a
+distinct official edition/campaign identity and optional type such as tour.
+Different editions/cycles never collapse. Standalone conferences remain Events
+without a group parent. A further tour-family entity/group page is deferred.
+
+Each city/date stop owns its country, venue, language metadata, actual sessions
+and occurrences. Global tour metadata or reusable session resources do not prove
+that a talk appears at a particular stop, with the same speaker/time/language.
+Do not infer an official season/year or merge AI Tour/Frontier branding solely
+from similar names or redirects.
+
+December 8 simplification: country/location and language are optional descriptive
+metadata, not admission gates. This supersedes the earlier strict US/English
+proposal and removes the virtual-only geography decision as an implementation
+blocker. Capture readily available facts without extra qualification research;
+unknowns remain unknown. Do not infer geography from organizer headquarters or a
+US timezone, or language from country/webpage locale. Group-level metadata still
+does not manufacture local-stop facts. Country/language filtering is deferred.
+Existing segment/event URLs identify a local Event, never a mixed-city agenda.
+
+The provided adoption.microsoft.com/en-us/ai-tour/ page exposes session resource
+codes and descriptions, while the provided Frontier Tour URL returned a global
+landing-page title. These observations establish useful source leads, not a
+verified shared edition identity or a particular local stop's current agenda.
+
+### Matching and attendance-planning responsibilities
+
+Separate evidence-backed audience/session-fit assessment from guide selection,
+while reusing one global audience rubric and exact input bindings. The
+assess-audience-fit skill emits a complete per-session/per-audience fit ledger and
+aggregate event matches; generate-event-guides consumes that
+ledger to propose useful shortlists. Neither skill approves publication.
+
+"Relevant" does not mean "attendable." Realistic attendance selection needs
+specific scheduled occurrences, repeat choice, non-overlap, session language,
+attendance mode and available-time/transition constraints, checked
+deterministically. Unknown schedules remain provisional; do not claim a feasible
+itinerary from titles alone or bundle sessions across tour cities.
+V1 guide steps remain learning-sequence session references. V2 guide steps add
+nullable occurrenceId and an explicit learning-sequence/itinerary distinction.
+Only itineraries with exact scheduled occurrences can pass deterministic
+transition/window/non-overlap checks; zero transition minutes is not verified
+walking time or a seat claim. Preserve user-created overlap warnings and immutable
+snapshots; calendar serialization remains application code, not model output.
 
 ## References (consulted 2026-12-04)
 

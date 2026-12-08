@@ -88,6 +88,35 @@
 {{- end -}}
 
 {{- $tzAbbreviation := (time.AsTime (printf "%sT12:00:00" $dates.startDate) $timeZone).Format "MST" -}}
+{{- $enrichment := dict -}}
+{{- range $field := slice "countryCode" "city" "venue" "eventGroupId" "eventGroupName" -}}
+  {{- if isset $params (lower $field) -}}
+    {{- $value := index $params (lower $field) -}}
+    {{- if ne $value nil -}}
+      {{- if or (ne (printf "%T" $value) "string") (not (strings.TrimSpace $value)) (gt (len $value) 1000) (findRE `[\x00-\x1f\x7f]` $value) -}}
+        {{- errorf "%s: params.%s must be nonempty plain text or null when unknown" $where $field -}}
+      {{- else if and (eq $field "countryCode") (not (findRE `^[A-Z]{2}$` $value)) -}}
+        {{- errorf "%s: params.countryCode must be an uppercase two-letter country code" $where -}}
+      {{- else if and (eq $field "eventGroupId") (not (findRE $slugPattern $value)) -}}
+        {{- errorf "%s: params.eventGroupId must be a lowercase slug" $where -}}
+      {{- end -}}
+      {{- $enrichment = merge $enrichment (dict $field $value) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if isset $params "languages" -}}
+  {{- $languages := index $params "languages" -}}
+  {{- if ne $languages nil -}}
+  {{- if not (reflect.IsSlice $languages) -}}{{- errorf "%s: params.languages must be a list of language tags" $where -}}{{- else -}}
+    {{- range $languages -}}
+      {{- if or (ne (printf "%T" .) "string") (not (findRE `^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$` .)) -}}
+        {{- errorf "%s: params.languages must contain language tags" $where -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $enrichment = merge $enrichment (dict "languages" $languages) -}}
+  {{- end -}}
+  {{- end -}}
+{{- end -}}
 
 {{- $metadata := dict
   "id" $id
@@ -101,4 +130,4 @@
   "keywords" $keywords
   "url" $page.RelPermalink
 -}}
-{{- return merge $metadata $officialUrls -}}
+{{- return merge $metadata $officialUrls $enrichment -}}

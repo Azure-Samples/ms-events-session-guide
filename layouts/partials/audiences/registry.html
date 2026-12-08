@@ -1,0 +1,27 @@
+{{- $registry := hugo.Data.audiences -}}
+{{- if or (ne $registry.schemaVersion (float 2)) (not (reflect.IsSlice $registry.audiences)) (not $registry.audiences) -}}
+  {{- errorf "data/audiences.json must define schemaVersion 2 and a nonempty audiences array" -}}
+{{- end -}}
+{{- range $key, $value := $registry -}}
+  {{- if not (in (slice "schemaVersion" "audiences") $key) -}}{{- errorf "data/audiences.json: unsupported field %q" $key -}}{{- end -}}
+{{- end -}}
+{{- $ids := slice -}}{{- $slugs := slice -}}
+{{- range $registry.audiences -}}
+  {{- $audience := . -}}
+  {{- if not (reflect.IsMap $audience) -}}{{- errorf "data/audiences.json: each audience must be an object" -}}{{- continue -}}{{- end -}}
+  {{- range $key, $value := $audience -}}
+    {{- if not (in (slice "id" "slug" "label" "version" "rubric") $key) -}}{{- errorf "data/audiences.json: unsupported audience field %q" $key -}}{{- end -}}
+  {{- end -}}
+  {{- range $field := slice "id" "slug" "label" "version" "rubric" -}}
+    {{- $value := index $audience $field -}}
+    {{- if or (ne (printf "%T" $value) "string") (not (strings.TrimSpace $value)) -}}
+      {{- errorf "data/audiences.json: audience %s must be nonempty text" $field -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not (findRE `^[0-9]+\.[0-9]+\.[0-9]+$` .version) -}}{{- errorf "data/audiences.json: audience version must be semantic major.minor.patch" -}}{{- end -}}
+  {{- if or (not (findRE `^[a-z0-9]+(-[a-z0-9]+)*$` .id)) (not (findRE `^[a-z0-9]+(-[a-z0-9]+)*$` .slug)) (in $ids .id) (in $slugs .slug) (eq .id "custom") (in (slice "events" "api" "data" "js" "css" "agents" "assets") .slug) -}}
+    {{- errorf "data/audiences.json: invalid, reserved or duplicate audience ID/slug %q/%q" .id .slug -}}
+  {{- end -}}
+  {{- $ids = $ids | append .id -}}{{- $slugs = $slugs | append .slug -}}
+{{- end -}}
+{{- return $registry.audiences -}}
