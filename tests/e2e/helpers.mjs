@@ -133,7 +133,9 @@ export async function findSession(page, code, day = '') {
   if (day) await page.locator('#day').selectOption(day);
   await page.getByRole('searchbox', { name: 'Search sessions' }).fill(code);
   // The URL is committed by the debounced input handler, before cards are rendered.
-  await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe(code);
+  await expect.poll(() => new URL(page.url()).searchParams.get('q'), {
+    intervals: [25, 50, 100],
+  }).toBe(code);
   await expect(page.locator('#session-grid article')).toHaveCount(1);
   await expect(card(page, code)).toBeVisible();
   return card(page, code);

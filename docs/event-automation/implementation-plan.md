@@ -99,6 +99,30 @@ until parity is demonstrated on the generated event bundle.
 
 ## Execution discipline
 
+### Approved browser-runtime refinement, 2026-12-08
+
+The maintainer selected runtime-first after the audience release. Deliver a
+separate performance PR before continuing ADR 0004. Preserve every browser
+project, existing assertions/coverage, required checks and zero retries.
+Allowed scope is test execution/setup/caching with measured before/after
+evidence; do not change production behavior, add dependencies, enable schedules
+or weaken permissions/checks as a performance shortcut.
+
+| Criterion | Required evidence |
+| --- | --- |
+| PERF-001 | Record actual hosted setup versus test runtime and slow-case timings; distinguish 720 browser executions from distinct parameterized cases and keep smoke separate |
+| PERF-002 | Optimize redundant execution/wait/setup cost without deleting assertions, bypassing UI behavior under test or relaxing timeout/retry/matrix requirements; preserve telemetry/network guards and failure diagnostics |
+| PERF-003 | Compare identical selected cases, engine, workers and tracing settings before/after, then run unchanged full-matrix and fast gates; report hardware/setup variability and do not infer hosted gains solely from local timing |
+| PERF-004 | Keep source/artifact budgets, independent expectations and runtime/build/source bindings; record failed attempts and current results, not just the fastest run |
+
+Baseline release PR 12: WebKit 12m04s total, including 3m51s installation and
+8m00s browser tests. Native logs show dependency package installation, not the
+~2.5-second browser-binary download, dominates setup; speculative browser caching
+is not an adequate fix. Local six-flow WebKit baseline with two workers and
+diagnostic traces passed in 34.15s. Trace evidence shows repeated ~353ms URL
+polls after a 140ms input debounce; preserve the condition and improve observation
+latency rather than bypassing the debounce or replacing the UI actions.
+
 ### Approved audience-navigation amendment, 2026-12-08
 
 Local implementation scope: audience terminology, independent audience/event
